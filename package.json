@@ -13,7 +13,7 @@
   "description": "Monorepo for web3 auth packages",
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@lavamoat/harden": "^0.8.1",
+    "@lavamoat/harden": "^0.9.0",
     "@toruslabs/config": "^5.0.0",
     "@toruslabs/oxlint-config-react": "^1.0.0",
     "@toruslabs/oxlint-config-typescript": "^1.1.0",
@@ -24,7 +24,7 @@
     "@vitest/coverage-istanbul": "5.1.1",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
+    "lint-staged": "^17.6.3",
     "oxlint-plugin-vize": "^0.608.0",
     "oxlint-tailwindcss": "^1.17.2",
     "playwright": "^1.65.1",
