@@ -2,7 +2,6 @@
   "allowScripts": {
     "fsevents@2.3.3": false,
     "protobufjs@7.6.6": false,
-    "tiny-secp256k1@1.1.7": false,
     "vue-demi@0.13.11": false,
     "vue-demi@0.14.10": false
   },
@@ -20,9 +19,9 @@
     "@toruslabs/oxlint-config-vue": "^1.0.0",
     "@toruslabs/torus-scripts": "^9.0.2",
     "@types/node": "^26.6.11",
-    "@vitest/browser-playwright": "5.1.1",
-    "@vitest/coverage-istanbul": "5.1.1",
-    "eslint": "^9.39.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "oxlint-plugin-vize": "^0.608.0",
@@ -30,7 +29,7 @@
     "playwright": "^1.65.1",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2",
-    "vite-plus": "1.8.0"
+    "vite-plus": "^1.8.0"
   },
   "devEngines": {
     "packageManager": {
@@ -90,6 +89,16 @@
   ],
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-preview": "5.1.2",
+    "@vitest/mocker": "5.1.2",
+    "@vitest/pretty-format": "5.1.2",
+    "@vitest/snapshot": "5.1.2",
+    "@vitest/spy": "5.1.2",
+    "@vitest/utils": "5.1.2",
+    "vite-plus": {
+      "@vitest/browser-playwright": "5.1.2"
+    }
   }
 }
