@@ -30,7 +30,7 @@
     "@toruslabs/oxlint-config-react": "^1.0.0",
     "@toruslabs/torus-scripts": "^9.0.1",
     "@types/node": "^22.10.1",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "buffer": "^6.0.3",
     "process": "^0.11.10",
     "typescript": "^5.2.2",

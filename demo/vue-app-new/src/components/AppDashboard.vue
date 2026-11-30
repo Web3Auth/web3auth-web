@@ -442,7 +442,7 @@ const onSwitchChainNamespace = async () => {
           </Button>
         </div>
         <div v-if="web3Auth?.primaryConnectorName === WALLET_CONNECTORS.AUTH" class="mb-2">
-          <Button :loading="userInfoLoading" block size="xs" pill @click="onGetUserInfo">
+          <Button :loading="!!userInfoLoading" block size="xs" pill @click="onGetUserInfo">
             {{ $t("app.buttons.btnGetUserInfo") }}
           </Button>
 
@@ -472,19 +472,19 @@ const onSwitchChainNamespace = async () => {
         <!-- Wallet Services -->
         <Card v-if="isDisplay('walletServices')" class="!h-auto lg:!h-[calc(100dvh_-_240px)] gap-4 px-4 py-4 mb-2" :shadow="false">
           <div class="mb-2 text-xl font-bold leading-tight text-left">Wallet Service</div>
-          <Button :loading="showWalletUILoading" block size="xs" pill class="mb-2" @click="() => showWalletUI()">
+          <Button :loading="!!showWalletUILoading" block size="xs" pill class="mb-2" @click="() => showWalletUI()">
             {{ $t("app.buttons.btnShowWalletUI") }}
           </Button>
-          <Button :loading="showWalletConnectScannerLoading" block size="xs" pill class="mb-2" @click="() => showWalletConnectScanner()">
+          <Button :loading="!!showWalletConnectScannerLoading" block size="xs" pill class="mb-2" @click="() => showWalletConnectScanner()">
             {{ $t("app.buttons.btnShowWalletConnectScanner") }}
           </Button>
-          <Button :loading="showFundingLoading" block size="xs" pill class="mb-2" @click="() => showFunding()">
+          <Button :loading="!!showFundingLoading" block size="xs" pill class="mb-2" @click="() => showFunding()">
             {{ $t("app.buttons.btnShowFunding") }}
           </Button>
-          <Button :loading="showCheckoutLoading" block size="xs" pill class="mb-2" @click="() => showCheckout()">
+          <Button :loading="!!showCheckoutLoading" block size="xs" pill class="mb-2" @click="() => showCheckout()">
             {{ $t("app.buttons.btnShowCheckout") }}
           </Button>
-          <Button :loading="showReceiveLoading" block size="xs" pill class="mb-2" @click="() => showReceive()">
+          <Button :loading="!!showReceiveLoading" block size="xs" pill class="mb-2" @click="() => showReceive()">
             {{ $t("app.buttons.btnShowReceive") }}
           </Button>
           <!-- <Button v-if="isDisplay('ethServices')" block size="xs" pill class="mb-2" @click="onWalletSignPersonalMessage">
@@ -516,7 +516,15 @@ const onSwitchChainNamespace = async () => {
             {{ t("app.buttons.btnGetBalance") }}
           </Button>
           <Button v-if="canSwitchEvmChain" block size="xs" pill class="mb-2" @click="onSwitchChain">{{ t("app.buttons.btnSwitchChain") }}</Button>
-          <Button v-if="canSwitchChainNamespace" :loading="switchNamespaceLoading" block size="xs" pill class="mb-2" @click="onSwitchChainNamespace">
+          <Button
+            v-if="canSwitchChainNamespace"
+            :loading="!!switchNamespaceLoading"
+            block
+            size="xs"
+            pill
+            class="mb-2"
+            @click="onSwitchChainNamespace"
+          >
             {{ t("app.buttons.btnSwitchChainNamespace") }}
           </Button>
           <Button block size="xs" pill class="mb-2" @click="onSendEth">{{ t("app.buttons.btnSendEth") }}</Button>
@@ -534,7 +542,7 @@ const onSwitchChainNamespace = async () => {
           <Button block size="xs" pill class="mb-2" @click="onSignPersonalMsg">
             {{ t("app.buttons.btnSignPersonalMsg") }}
           </Button>
-          <Button :loading="getAuthTokenInfoLoading" block size="xs" pill class="mb-2" @click="onGetAuthTokenInfo">Get id token</Button>
+          <Button :loading="!!getAuthTokenInfoLoading" block size="xs" pill class="mb-2" @click="onGetAuthTokenInfo">Get id token</Button>
 
           <!-- EIP-5792 -->
           <div class="mb-2 mt-4 text-xl font-bold leading-tight text-left">EIP-5792</div>
@@ -550,7 +558,15 @@ const onSwitchChainNamespace = async () => {
         <!-- SOLANA -->
         <Card v-if="isDisplay('solServices')" class="h-auto gap-4 px-4 py-4 mb-2" :shadow="false">
           <div class="mb-2 text-xl font-bold leading-tight text-left">Solana Transaction</div>
-          <Button v-if="canSwitchChainNamespace" :loading="switchNamespaceLoading" block size="xs" pill class="mb-2" @click="onSwitchChainNamespace">
+          <Button
+            v-if="canSwitchChainNamespace"
+            :loading="!!switchNamespaceLoading"
+            block
+            size="xs"
+            pill
+            class="mb-2"
+            @click="onSwitchChainNamespace"
+          >
             {{ t("app.buttons.btnSwitchChainNamespace") }}
           </Button>
           <Button block size="xs" pill class="mb-2" @click="onGetSolPrivateKey">{{ t("app.buttons.btnGetPrivateKey") }}</Button>
@@ -562,7 +578,7 @@ const onSwitchChainNamespace = async () => {
           <Button block size="xs" pill class="mb-2" @click="onSignSolTransaction">
             {{ t("app.buttons.btnSignTransaction") }}
           </Button>
-          <Button :loading="getAuthTokenInfoLoading" block size="xs" pill class="mb-2" @click="onGetAuthTokenInfo">Get id token</Button>
+          <Button :loading="!!getAuthTokenInfoLoading" block size="xs" pill class="mb-2" @click="onGetAuthTokenInfo">Get id token</Button>
         </Card>
       </Card>
       <Card
