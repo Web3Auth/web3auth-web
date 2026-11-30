@@ -29,7 +29,7 @@
     "playwright": "^1.65.1",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2",
-    "vite-plus": "^1.8.0"
+    "vite-plus": "1.8.0"
   },
   "devEngines": {
     "packageManager": {
