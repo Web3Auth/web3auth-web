@@ -15,6 +15,7 @@ export const metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const web3authInitialState = cookieToWeb3AuthState((await headers()).get("cookie"));
+  // eslint-disable-next-line no-console
   console.log("web3authInitialState", web3authInitialState);
   return (
     <html lang="en">

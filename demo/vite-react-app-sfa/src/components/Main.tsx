@@ -34,9 +34,11 @@ const Main = () => {
   );
 
   const onGoogleLogin = async (response: CredentialResponse) => {
+    // eslint-disable-next-line no-console
     console.log(response);
     const idToken = response.credential;
     if (!idToken) {
+      // eslint-disable-next-line no-console
       console.error("No idToken present");
       return;
     }

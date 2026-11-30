@@ -52,6 +52,7 @@ const onSwitchToBaseSepolia = async () => {
     const data = await switchChainAsync({ chainId: Number(newChain.chainId) });
     emit("print-to-console", "switchedChain", { chainId: data.id });
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error("Error", err);
     emit("print-to-console", "switchedChain error", err instanceof Error ? err.message : String(err));
   } finally {

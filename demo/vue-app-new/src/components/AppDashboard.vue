@@ -147,6 +147,7 @@ const printToConsole = (...args: unknown[]) => {
 watch(
   status,
   (newStatus) => {
+    // eslint-disable-next-line no-console
     console.log("wagmi status", newStatus);
   },
   { immediate: true }
