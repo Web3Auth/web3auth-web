@@ -11,7 +11,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.80.7",
     "@web3auth/modal": "../../packages/modal",
-    "next": "16.2.6",
+    "next": "16.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "wagmi": "^3.4.1"
@@ -25,7 +25,7 @@
     "@toruslabs/torus-scripts": "^9.0.1",
     "@wagmi/core": "^3.3.1",
     "typescript": "5.9.3",
-    "vite-plus": "1.5.0"
+    "vite-plus": "1.8.0"
   },
   "overrides": {
     "@types/react": "19.2.9",
