@@ -184,7 +184,7 @@
     "@web3auth/auth": "^12.0.0",
     "@web3auth/no-modal": "^11.4.3",
     "@web3auth/ws-embed": "^6.1.0",
-    "bowser": "^2.15.0",
+    "bowser": "^2.15.1",
     "classnames": "^2.5.1",
     "clsx": "^2.1.1",
     "color": "^5.0.3",
@@ -192,7 +192,7 @@
     "i18next": "^26.7.2",
     "react-i18next": "^16.6.6",
     "react-qrcode-logo": "^4.1.0",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@coinbase/wallet-sdk": "^4.4.0",
@@ -201,26 +201,26 @@
     "@solana/kit": "^6.10.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@toruslabs/vue-components": "^9.0.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitest/browser-playwright": "5.1.0",
+    "@vitest/browser-playwright": "5.1.1",
     "@wagmi/core": "^3.6.9",
     "@wagmi/vue": "^0.5.34",
-    "playwright": "^1.65.0",
-    "postcss": "^8.5.32",
+    "playwright": "^1.65.1",
+    "postcss": "^8.5.34",
     "postcss-import": "^17.0.1",
     "postcss-prefix-selector": "^2.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "viem": "^2.57.17",
-    "vue": "^3.5.45",
+    "viem": "^2.58.8",
+    "vue": "^3.5.46",
     "wagmi": "^3.7.11",
-    "vite-plus": "1.5.0",
-    "@toruslabs/torus-scripts": "^9.0.1",
+    "vite-plus": "1.8.0",
+    "@toruslabs/torus-scripts": "^9.0.2",
     "@toruslabs/config": "^5.0.0",
     "@toruslabs/oxlint-config-react": "^1.0.0",
-    "oxlint-tailwindcss": "^1.17.1"
+    "oxlint-tailwindcss": "^1.17.2"
   },
   "peerDependencies": {
     "@base-org/account": "^2.6.0",
@@ -230,8 +230,8 @@
     "@solana/react-hooks": "^1.4.1",
     "react": ">=18.3.1",
     "react-dom": ">=18.3.1",
-    "viem": ">=2.57.17",
-    "vue": ">=3.5.45"
+    "viem": ">=2.58.8",
+    "vue": ">=3.5.46"
   },
   "peerDependenciesMeta": {
     "@base-org/account": {
