@@ -70,8 +70,10 @@
   },
   "scripts": {
     "build": "vp run -r --fail-if-no-match build",
+    "check": "vp check",
     "clean": "rimraf packages/*/dist packages/*/*.tgz .eslintcache",
     "dev": "vp run -r --fail-if-no-match dev",
+    "harden:check": "harden check -p npm -l moderate",
     "lint": "vp check && node scripts/lint-vue-templates.mjs",
     "locale": "node locales/importLocales.mjs",
     "pack": "vp run -r --fail-if-no-match pack",
