@@ -208,7 +208,7 @@
     "@coinbase/wallet-sdk": "^4.4.0",
     "@solana/react-hooks": "^1.4.1",
     "@types/react": "^19.3.3",
-    "@vitest/browser-playwright": "5.1.1",
+    "@vitest/browser-playwright": "5.1.2",
     "@wagmi/core": "^3.6.9",
     "@wagmi/vue": "^0.5.34",
     "@x402/evm": "^2.32.0",
