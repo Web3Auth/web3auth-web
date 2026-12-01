@@ -23,7 +23,6 @@ const ignorePatterns = [
 export default defineConfig({
   fmt: {
     ...formatPreset(),
-    sortImports: false,
     ignorePatterns,
   },
   lint: {

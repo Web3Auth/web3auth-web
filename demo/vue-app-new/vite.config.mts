@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
 
+import tailwindcss from "@tailwindcss/vite";
 import { reactLintPreset, tailwindLintPreset } from "@toruslabs/oxlint-config-react";
 import { vueLintPreset } from "@toruslabs/oxlint-config-vue";
 import { formatPreset } from "@toruslabs/torus-scripts/fmt";
-import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig, loadEnv } from "vite-plus";
 
@@ -23,7 +23,6 @@ export default defineConfig(({ mode }) => {
   return {
     fmt: {
       ...formatPreset(),
-      sortImports: false,
       htmlWhitespaceSensitivity: "ignore",
     },
     lint: {

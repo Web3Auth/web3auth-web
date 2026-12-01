@@ -1,5 +1,4 @@
 import "./App.css";
-
 import { BUILD_ENV } from "@web3auth/auth";
 import { CHAIN_NAMESPACES } from "@web3auth/modal";
 import { type Web3AuthContextConfig, Web3AuthProvider } from "@web3auth/modal/react";
@@ -7,6 +6,7 @@ import { WagmiProvider } from "@web3auth/modal/react/wagmi";
 import { useMemo, useState } from "react";
 
 import Main from "./components/Main";
+
 import styles from "./styles/Home.module.css";
 
 const clientId = "BNJiiG6wVmiMMzApYoCbfD2xU0xxh3cp-t94tgKdwWEuf8Z5DOufWs4SnYiTqdqdA6-pTReQkaiI6z-y9rHxTIM";

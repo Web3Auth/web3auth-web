@@ -47,10 +47,11 @@ Web3Auth provides React Hooks for seamless integration with React applications.
 
 #### 1. Create Configuration
 
+`web3authContext.tsx`
+
 ```tsx
-// web3authContext.tsx
-import { type Web3AuthContextConfig } from "@web3auth/modal/react";
 import { WEB3AUTH_NETWORK, type Web3AuthOptions } from "@web3auth/modal";
+import { type Web3AuthContextConfig } from "@web3auth/modal/react";
 
 const web3AuthOptions: Web3AuthOptions = {
   clientId: "YOUR_CLIENT_ID", // Get your Client ID from Web3Auth Dashboard
@@ -66,12 +67,14 @@ export default web3AuthContextConfig;
 
 #### 2. Setup Provider
 
+`main.tsx` or `index.tsx`
+
 ```tsx
-// main.tsx or index.tsx
-import ReactDOM from "react-dom/client";
 import { Web3AuthProvider } from "@web3auth/modal/react";
-import web3AuthContextConfig from "./web3authContext";
+import ReactDOM from "react-dom/client";
+
 import App from "./App";
+import web3AuthContextConfig from "./web3authContext";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <Web3AuthProvider config={web3AuthContextConfig}>
@@ -104,10 +107,11 @@ Web3Auth provides Vue Composables for seamless integration with Vue applications
 
 #### 1. Create Configuration
 
+`web3authContext.ts`
+
 ```ts
-// web3authContext.ts
-import { type Web3AuthContextConfig } from "@web3auth/modal/vue";
 import { WEB3AUTH_NETWORK, type Web3AuthOptions } from "@web3auth/modal";
+import { type Web3AuthContextConfig } from "@web3auth/modal/vue";
 
 const web3AuthOptions: Web3AuthOptions = {
   clientId: "YOUR_CLIENT_ID", // Get your Client ID from Web3Auth Dashboard
@@ -126,8 +130,9 @@ export default web3AuthContextConfig;
 ```html
 <!-- App.vue -->
 <script setup lang="ts">
-  import Home from "./Home.vue";
   import { Web3AuthProvider } from "@web3auth/modal/vue";
+
+  import Home from "./Home.vue";
   import web3AuthContextConfig from "./web3authContext";
 </script>
 

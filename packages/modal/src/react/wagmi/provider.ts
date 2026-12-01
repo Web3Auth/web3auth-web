@@ -10,7 +10,6 @@ import { createElement, Fragment, PropsWithChildren, useEffect, useMemo, useRef 
 import { type Chain, defineChain, http, webSocket } from "viem";
 import {
   createConfig as createWagmiConfig,
-  type CreateConfigParameters,
   fallback,
   useConfig as useWagmiConfig,
   useConnectionEffect,
@@ -57,7 +56,7 @@ function Web3AuthWagmiProvider({ children }: PropsWithChildren) {
       if (shouldBindToWagmi) {
         const hasSameBinding =
           lastSyncedProvider.current === newEth &&
-          lastSyncedConnectorName.current === newConnection.connectorName &&
+          lastSyncedConnectorName.current === newConnection!.connectorName &&
           wagmiConfig.state.status === "connected";
 
         if (hasSameBinding) {
@@ -72,7 +71,7 @@ function Web3AuthWagmiProvider({ children }: PropsWithChildren) {
         }
 
         lastSyncedProvider.current = newEth;
-        lastSyncedConnectorName.current = newConnection.connectorName;
+        lastSyncedConnectorName.current = newConnection!.connectorName;
 
         const connector = setupConnector(newEth, wagmiConfig);
         if (!connector) {
@@ -116,59 +115,56 @@ export function WagmiProvider({ children, ...props }: PropsWithChildren<WagmiPro
     web3Auth?.setAnalyticsProperties({ wagmi_enabled: true });
     if (!isInitialized) return defaultWagmiConfig;
 
-    const finalConfig: CreateConfigParameters = {
-      ssr: true,
-      ...config,
-      chains: undefined,
-      connectors: [],
-      transports: {},
-      multiInjectedProviderDiscovery: false,
-      client: undefined,
-    };
+    const eip155Chains = web3Auth?.coreOptions?.chains?.filter((chain) => chain.chainNamespace === CHAIN_NAMESPACES.EIP155) ?? [];
+    if (eip155Chains.length === 0) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
 
+    const defaultChainId = web3Auth?.currentChain?.chainId;
     const wagmiChains: Chain[] = [];
-    if (isInitialized && web3Auth?.coreOptions?.chains) {
-      const defaultChainId = web3Auth.currentChain?.chainId;
-      const chains = web3Auth.coreOptions.chains.filter((chain) => chain.chainNamespace === CHAIN_NAMESPACES.EIP155);
-      if (chains.length === 0) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
-
-      chains.forEach((chain) => {
-        const wagmiChain = defineChain({
-          id: Number.parseInt(chain.chainId, 16), // id in number form
-          name: chain.displayName,
-          rpcUrls: {
-            default: {
-              http: [chain.rpcTarget],
-              webSocket: [chain.wsTarget],
-            },
+    const transports: Record<number, ReturnType<typeof getTransport>> = {};
+    for (const chain of eip155Chains) {
+      const wagmiChain = defineChain({
+        id: Number.parseInt(chain.chainId, 16), // id in number form
+        name: chain.displayName,
+        rpcUrls: {
+          default: {
+            http: [chain.rpcTarget],
+            webSocket: [chain.wsTarget!],
           },
-          blockExplorers: chain.blockExplorerUrl
-            ? {
-                default: {
-                  name: "explorer", // TODO: correct name if chain config has it
-                  url: chain.blockExplorerUrl,
-                },
-              }
-            : undefined,
-          nativeCurrency: {
-            name: chain.tickerName,
-            symbol: chain.ticker,
-            decimals: chain.decimals || 18,
-          },
-        });
-
-        if (defaultChainId === chain.chainId) {
-          wagmiChains.unshift(wagmiChain);
-        } else {
-          wagmiChains.push(wagmiChain);
-        }
-        finalConfig.transports[wagmiChain.id] = getTransport(chain);
+        },
+        blockExplorers: chain.blockExplorerUrl
+          ? {
+              default: {
+                name: "explorer", // TODO: correct name if chain config has it
+                url: chain.blockExplorerUrl,
+              },
+            }
+          : undefined,
+        nativeCurrency: {
+          name: chain.tickerName,
+          symbol: chain.ticker,
+          decimals: chain.decimals || 18,
+        },
       });
 
-      finalConfig.chains = [wagmiChains[0], ...wagmiChains.slice(1)];
+      if (defaultChainId === chain.chainId) {
+        wagmiChains.unshift(wagmiChain);
+      } else {
+        wagmiChains.push(wagmiChain);
+      }
+      transports[wagmiChain.id] = getTransport(chain);
     }
 
-    return createWagmiConfig(finalConfig);
+    const [firstChain, ...restChains] = wagmiChains;
+    if (firstChain === undefined) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
+
+    return createWagmiConfig({
+      ssr: true,
+      ...config,
+      chains: [firstChain, ...restChains],
+      connectors: [],
+      transports,
+      multiInjectedProviderDiscovery: false,
+    });
   }, [config, web3Auth, isInitialized]);
 
   return createElement(

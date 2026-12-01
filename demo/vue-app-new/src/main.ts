@@ -1,5 +1,4 @@
 import "./style.css";
-
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import { createI18n, PathValue } from "petite-vue-i18n";
 import { createApp } from "vue";

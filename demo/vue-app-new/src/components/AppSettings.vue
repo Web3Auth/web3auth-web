@@ -3,7 +3,7 @@ import { Button, Card, Select, Tab, Tabs, Tag, TextField, Toggle } from "@torusl
 import { CHAIN_NAMESPACES, CONNECTOR_INITIAL_AUTHENTICATION_MODE, CONNECTOR_STATUS, log } from "@web3auth/modal";
 import { useWeb3Auth, useWeb3AuthConnect } from "@web3auth/modal/vue";
 import { computed, InputHTMLAttributes, ref } from "vue";
-import { getChainConfig } from "../utils/chainconfig";
+
 import {
   buildEnvOptions,
   chainConfigs,
@@ -19,6 +19,7 @@ import {
   SupportedChainNamespace,
 } from "../config";
 import { formDataStore } from "../store/form";
+import { getChainConfig } from "../utils/chainconfig";
 
 const formData = formDataStore;
 

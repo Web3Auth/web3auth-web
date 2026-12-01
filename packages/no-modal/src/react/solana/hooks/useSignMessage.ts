@@ -7,7 +7,7 @@ export type IUseSignMessage = {
   loading: boolean;
   error: Web3AuthError | null;
   data: string | null;
-  signMessage: (message: string) => Promise<string>;
+  signMessage: (message: string) => Promise<string | undefined>;
 };
 
 export const useSignMessage = (): IUseSignMessage => {

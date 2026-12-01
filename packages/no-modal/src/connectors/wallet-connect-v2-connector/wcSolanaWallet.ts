@@ -14,7 +14,14 @@ import {
   SolanaSignTransaction,
   type SolanaSignTransactionFeature,
 } from "@solana/wallet-standard-features";
-import { type IdentifierArray, type Wallet, type WalletAccount, type WalletIcon, type WalletVersion } from "@wallet-standard/base";
+import {
+  type IdentifierArray,
+  type IdentifierString,
+  type Wallet,
+  type WalletAccount,
+  type WalletIcon,
+  type WalletVersion,
+} from "@wallet-standard/base";
 import {
   StandardConnect,
   type StandardConnectFeature,
@@ -62,8 +69,8 @@ export class WCSolanaWallet implements Wallet {
 
   private readonly _listeners: { [E in keyof StandardEventsListeners]?: Set<StandardEventsListeners[E]> } = {};
 
-  private constructor(connector: ISignClient, wcCaipChainId: string, chainIdentifier: string, accounts: WalletAccount[]) {
-    this.chains = chainIdentifier ? ([chainIdentifier] as IdentifierArray) : ([] as unknown as IdentifierArray);
+  private constructor(connector: ISignClient, wcCaipChainId: string, chainIdentifier: IdentifierString | null, accounts: WalletAccount[]) {
+    this.chains = chainIdentifier ? [chainIdentifier] : [];
     this._accounts = accounts;
 
     this.features = {
@@ -165,7 +172,7 @@ export class WCSolanaWallet implements Wallet {
     const accounts: WalletAccount[] = addresses.map((address: string) => ({
       address,
       publicKey: new Uint8Array(base58Encoder.encode(address)),
-      chains: chainIdentifier ? ([chainIdentifier] as IdentifierArray) : ([] as unknown as IdentifierArray),
+      chains: chainIdentifier ? [chainIdentifier] : [],
       features: accountFeatures,
     }));
     return new WCSolanaWallet(connector, wcCaipChainId, chainIdentifier, accounts);

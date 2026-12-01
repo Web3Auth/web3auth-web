@@ -1,5 +1,4 @@
 import "./SpinnerLoader.css";
-
 import { cn } from "../../utils";
 import type { SpinnerLoaderProps } from "./SpinnerLoader.type";
 

@@ -140,7 +140,6 @@ describe("Web3Auth (modal)", () => {
     };
     const currentConnection = {
       ethereumProvider: {},
-      // @ts-expect-error - solanaWallet is not used in this test
       solanaWallet: null,
       connectorName: WALLET_CONNECTORS.AUTH,
     };
@@ -150,7 +149,7 @@ describe("Web3Auth (modal)", () => {
       provider: currentConnection.ethereumProvider,
       solanaWallet: currentConnection.solanaWallet,
     } as never);
-    sdk.status = CONNECTED_STATUSES[0];
+    sdk.status = CONNECTED_STATUSES[0]!;
 
     const connection = await sdk.connect();
     expect(connection).toEqual(currentConnection);

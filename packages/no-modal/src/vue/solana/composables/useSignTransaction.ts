@@ -11,9 +11,9 @@ export type IUseSignTransaction = {
   /**
    * Signs a transaction and returns the base64-encoded wire transaction.
    * @param transaction - Compiled transaction from \@solana/kit
-   * @returns The signed transaction encoded as a base64 wire transaction
+   * @returns The signed transaction encoded as a base64 wire transaction. No value when signing fails.
    */
-  signTransaction: (transaction: Transaction) => Promise<string>;
+  signTransaction: (transaction: Transaction) => Promise<string | undefined>;
 };
 
 export const useSignTransaction = (): IUseSignTransaction => {

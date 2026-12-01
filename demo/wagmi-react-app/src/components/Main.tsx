@@ -32,8 +32,9 @@ import {
   useSwitchChain,
 } from "wagmi";
 
-import styles from "../styles/Home.module.css";
 import X402 from "./X402";
+
+import styles from "../styles/Home.module.css";
 
 type ConsentConfigMode = "disabled" | "required";
 
