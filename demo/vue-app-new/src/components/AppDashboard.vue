@@ -1,5 +1,18 @@
 <script setup lang="ts">
+import { getTransferSolInstruction } from "@solana-program/system";
+import { createWalletTransactionSigner, toAddress } from "@solana/client";
+import { address as solanaAddress } from "@solana/kit";
 import { Button, Card } from "@toruslabs/vue-components";
+import { getCapabilities, getCallsStatus, sendCalls, showCallsStatus } from "@wagmi/core";
+import {
+  useConnection,
+  useBalance,
+  useSignMessage,
+  useSignTypedData,
+  useSwitchChain as useWagmiSwitchChain,
+  useConfig,
+  useChainId,
+} from "@wagmi/vue";
 import { CHAIN_NAMESPACES, IProvider, log, WALLET_CONNECTORS } from "@web3auth/modal";
 import {
   useCheckout,
@@ -13,30 +26,17 @@ import {
   useWeb3Auth,
   useWeb3AuthUser,
 } from "@web3auth/modal/vue";
+import { useSignMessage as useSolanaSignMessage, useSolanaWallet, useSolanaClient } from "@web3auth/modal/vue/solana";
 import { CONNECTOR_INITIAL_AUTHENTICATION_MODE } from "@web3auth/no-modal";
 import { useI18n } from "petite-vue-i18n";
-
-import { useSignMessage as useSolanaSignMessage, useSolanaWallet, useSolanaClient } from "@web3auth/modal/vue/solana";
-import {
-  useConnection,
-  useBalance,
-  useSignMessage,
-  useSignTypedData,
-  useSwitchChain as useWagmiSwitchChain,
-  useConfig,
-  useChainId,
-} from "@wagmi/vue";
-import { getCapabilities, getCallsStatus, sendCalls, showCallsStatus } from "@wagmi/core";
 import { parseEther } from "viem";
-import { createWalletTransactionSigner, toAddress } from "@solana/client";
-import { address as solanaAddress } from "@solana/kit";
-import { getTransferSolInstruction } from "@solana-program/system";
+import { numberToHex } from "viem/utils";
 import { computed, ref, watch } from "vue";
-import AccountLinkingSection from "./AccountLinkingSection.vue";
-import X402Tester from "./X402Tester.vue";
+
 import { getPrivateKey, sendEth, sendEthWithSmartAccount, signTransaction as signEthTransaction } from "../services/ethHandlers";
 import { formDataStore } from "../store/form";
-import { numberToHex } from "viem/utils";
+import AccountLinkingSection from "./AccountLinkingSection.vue";
+import X402Tester from "./X402Tester.vue";
 
 const { t } = useI18n({ useScope: "global" });
 

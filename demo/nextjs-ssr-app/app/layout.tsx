@@ -1,10 +1,9 @@
 import "./globals.css";
-
+import { cookieToWeb3AuthState } from "@web3auth/modal";
 import { Inter } from "next/font/google";
+import { headers } from "next/headers";
 
 import Provider from "@/components/provider";
-import { cookieToWeb3AuthState } from "@web3auth/modal";
-import { headers } from "next/headers";
 
 const inter = Inter({ subsets: ["latin"] });
 

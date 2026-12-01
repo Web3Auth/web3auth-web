@@ -1,7 +1,8 @@
+import { resolve } from "node:path";
+
 import { reactLintPreset } from "@toruslabs/oxlint-config-react";
 import { formatPreset } from "@toruslabs/torus-scripts/fmt";
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({

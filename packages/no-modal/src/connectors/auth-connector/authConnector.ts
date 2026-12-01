@@ -1104,8 +1104,7 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
         }
       });
 
-      this.authInstance!
-        .postLoginInitiatedMessage(loginParams as LoginParams, nonce)
+      this.authInstance!.postLoginInitiatedMessage(loginParams as LoginParams, nonce)
         .then(resolve)
         .catch((error: unknown) => {
           this.reportFailedOauthAudit(loginParams as LoginParams);

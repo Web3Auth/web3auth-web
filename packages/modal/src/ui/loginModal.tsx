@@ -1,7 +1,6 @@
 "use client";
 
 import "./css/index.css";
-
 import { applyWhiteLabelTheme, LANGUAGES, SafeEventEmitter, THEME_MODES } from "@web3auth/auth";
 import {
   type Analytics,

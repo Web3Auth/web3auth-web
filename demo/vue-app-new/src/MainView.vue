@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { SmartAccountType } from "@toruslabs/ethereum-controllers";
+import { CookieStorage, LocalStorageAdapter, log, MemoryStorage, SessionStorageAdapter, WEB3AUTH_NETWORK, type StorageConfig } from "@web3auth/auth";
 import {
   authConnector,
   CHAIN_NAMESPACES,
@@ -13,22 +15,19 @@ import {
   type ConnectorsModalConfig,
   type LoginMethodConfig,
 } from "@web3auth/modal";
-
+import { baseAccountConnector, coinbaseConnector } from "@web3auth/modal/connectors";
 import { type Web3AuthContextConfig, Web3AuthProvider } from "@web3auth/modal/vue";
 import { SolanaProvider } from "@web3auth/modal/vue/solana";
 import { WagmiProvider } from "@web3auth/modal/vue/wagmi";
-import { baseAccountConnector, coinbaseConnector } from "@web3auth/modal/connectors";
+import { WS_EMBED_LOGIN_MODE } from "@web3auth/ws-embed";
 import { computed, onBeforeMount, ref, watch } from "vue";
 
-import { CookieStorage, LocalStorageAdapter, log, MemoryStorage, SessionStorageAdapter, WEB3AUTH_NETWORK, type StorageConfig } from "@web3auth/auth";
 import AppDashboard from "./components/AppDashboard.vue";
 import AppHeader from "./components/AppHeader.vue";
 import AppSettings from "./components/AppSettings.vue";
 import { clientIds, resolveBuildEnv, sanitizeChainNamespaces, sanitizeChains } from "./config";
 import { formDataStore } from "./store/form";
 import { getChainConfig } from "./utils/chainconfig";
-import { SmartAccountType } from "@toruslabs/ethereum-controllers";
-import { WS_EMBED_LOGIN_MODE } from "@web3auth/ws-embed";
 
 const formData = formDataStore;
 

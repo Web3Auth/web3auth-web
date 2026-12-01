@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 import "dotenv/config";
-
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";

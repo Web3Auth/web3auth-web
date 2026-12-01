@@ -180,7 +180,8 @@ export class AuthSolanaWallet implements Wallet {
 
     if (this._accounts !== null) return;
 
-    const addresses = ((await this._provider.request<never, string[]>({ method: SOLANA_METHOD_TYPES.GET_ACCOUNTS })) as string[] | null | undefined) ?? [];
+    const addresses =
+      ((await this._provider.request<never, string[]>({ method: SOLANA_METHOD_TYPES.GET_ACCOUNTS })) as string[] | null | undefined) ?? [];
     const accountChains = this.chains;
     this._accounts = addresses.map((address) => ({
       address,

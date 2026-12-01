@@ -1,4 +1,5 @@
 import { CHAIN_NAMESPACES, CustomChainConfig, WalletInitializationError } from "@web3auth/modal";
+
 import type { SupportedChainNamespace } from "../config";
 
 const INFURA_PROXY_URL = "https://api.web3auth.io/infura-service/v1";

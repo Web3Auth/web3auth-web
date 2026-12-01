@@ -84,8 +84,8 @@ class BaseAccountConnector extends BaseEvmConnector<void> {
       }
     }
 
-    const appChainIds = this.coreOptions.chains!
-      .filter((x) => x.chainNamespace === CHAIN_NAMESPACES.EIP155)
+    const appChainIds = this.coreOptions
+      .chains!.filter((x) => x.chainNamespace === CHAIN_NAMESPACES.EIP155)
       .map((x) => Number.parseInt(x.chainId, 16));
 
     const sdk = createBaseAccountSDK({
