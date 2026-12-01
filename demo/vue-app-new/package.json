@@ -8,62 +8,64 @@
     "dev": "vite",
     "serve": "vite preview",
     "build": "npm run type-check && vite build",
-    "lint": "eslint --ext .js,.vue,.ts --ignore-path .gitignore --fix src"
+    "lint": "vp check && node scripts/lint-vue-templates.mjs"
   },
   "dependencies": {
     "@base-org/account": "^2.5.1",
-    "@solana-program/system": "^0.12.2",
-    "@solana/kit": "^6.9.0",
+    "@solana-program/system": "^0.16.0",
+    "@solana/kit": "^8.6.0",
     "@tanstack/vue-query": "^5.100.14",
-    "@toruslabs/base-controllers": "^9.13.0",
-    "@toruslabs/ethereum-controllers": "^9.13.0",
-    "@toruslabs/solana-controllers": "^9.13.1",
+    "@toruslabs/base-controllers": "^11.0.1",
+    "@toruslabs/ethereum-controllers": "^11.0.1",
+    "@toruslabs/solana-controllers": "^11.0.1",
     "@toruslabs/vue-components": "^9.0.1",
     "@toruslabs/vue-icons": "^9.0.0",
     "@wagmi/vue": "^0.5.30",
-    "@web3auth/auth": "^11.8.1",
+    "@web3auth/auth": "^12.0.0",
     "@web3auth/modal": "file:../../packages/modal",
     "@web3auth/no-modal": "file:../../packages/no-modal",
     "@web3auth/sign-in-with-web3": "^6.2.0",
-    "@web3auth/ws-embed": "^6.1.0",
+    "@web3auth/ws-embed": "^7.1.1",
     "viem": "^2.52.0",
     "ox": "^0.14.27",
-    "petite-vue-i18n": "^11.4.4",
+    "petite-vue-i18n": "^11.4.14",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "vue": "^3.5.35"
+    "vue": "^3.5.46"
   },
   "overrides": {
+    "@metamask/utils": {
+      "uuid": "^11.1.1"
+    },
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "use-sync-external-store": "^1.4.0",
-    "vue": "^3.5.35"
+    "vue": "^3.5.46"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
-    "@toruslabs/eslint-config-vue": "^5.0.2",
+    "@toruslabs/oxlint-config-react": "^1.0.0",
+    "@toruslabs/oxlint-config-vue": "^1.0.1",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@vitejs/plugin-vue": "^6.0.7",
-    "eslint": "^9.39.2",
-    "eslint-plugin-vue": "^10.9.1",
     "globals": "^17.6.0",
-    "postcss": "^8.5.15",
-    "prettier": "^3.8.3",
+    "oxlint-plugin-vize": "^0.812.0",
+    "oxlint-tailwindcss": "^1.17.1",
+    "postcss": "^8.5.34",
     "source-map-explorer": "^2.5.3",
     "tailwindcss": "^4.3.0",
-    "typescript": "^5.9.3",
-    "vite": "8.0.16",
-    "vue-tsc": "^3.3.3"
+    "typescript": "^6.0.3",
+    "vite": "8.4.0",
+    "vite-plus": "1.8.0",
+    "vue-tsc": "^3.3.14"
   },
   "optionalDependencies": {
     "@esbuild/linux-x64": "0.28.0"
   },
   "lint-staged": {
-    "!(*d).{js,ts}": [
-      "eslint --cache --fix",
-      "prettier --write"
-    ],
-    "*.{json, md}": [
-      "prettier --write"
+    "*": [
+      "vp fmt",
+      "vp lint --fix"
     ]
   }
 }

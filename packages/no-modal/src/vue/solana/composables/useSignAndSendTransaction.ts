@@ -12,9 +12,9 @@ export type IUseSignAndSendTransaction = {
   /**
    * Signs and sends a transaction to the network
    * @param transaction - Compiled transaction from \@solana/kit
-   * @returns The signature of the transaction encoded in base58
+   * @returns The signature of the transaction encoded in base58. No value when signing fails.
    */
-  signAndSendTransaction: (transaction: Transaction) => Promise<string>;
+  signAndSendTransaction: (transaction: Transaction) => Promise<string | undefined>;
 };
 
 export const useSignAndSendTransaction = (): IUseSignAndSendTransaction => {

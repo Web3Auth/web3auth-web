@@ -1,5 +1,5 @@
 import { SafeEventEmitter } from "@web3auth/auth";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   CHAIN_NAMESPACES,
@@ -74,6 +74,11 @@ class TestWeb3AuthNoModal extends Web3AuthNoModal {
 
   public exposeProcessSwitchAccountResult(...args: Parameters<Web3AuthNoModal["processSwitchAccountResult"]>) {
     return this.processSwitchAccountResult(...args);
+  }
+
+  public async exposeLoadConnectors(projectConfig: ReturnType<typeof createProjectConfig>) {
+    await this.loadConnectors({ projectConfig });
+    return this.connectors.map((connector) => connector.name);
   }
 }
 
@@ -179,14 +184,23 @@ describe("Web3AuthNoModal", () => {
     const withDefault = createSdk({ defaultChainId: "0xaa36a7" });
     expect(withDefault.currentChainId).toBe("0xaa36a7");
 
-    const withFirstChain = createSdk({ defaultChainId: undefined, chains: [createChain({ chainId: "0x89" })] });
+    const withFirstChain = createSdk({
+      defaultChainId: undefined,
+      chains: [createChain({ chainId: "0x89" })],
+    });
     expect(withFirstChain.currentChainId).toBe("0x89");
   });
 
   it("getConnector finds by name and namespace including multichain", () => {
     const sdk = createSdk();
-    const evm = new MockConnector({ name: WALLET_CONNECTORS.METAMASK, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
-    const solana = new MockConnector({ name: WALLET_CONNECTORS.WALLET_CONNECT_V2, connectorNamespace: CHAIN_NAMESPACES.SOLANA } as never);
+    const evm = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
+    const solana = new MockConnector({
+      name: WALLET_CONNECTORS.WALLET_CONNECT_V2,
+      connectorNamespace: CHAIN_NAMESPACES.SOLANA,
+    } as never);
     const multichain = new MockConnector({
       name: WALLET_CONNECTORS.WALLET_CONNECT_V2,
       connectorNamespace: MULTICHAIN_CONNECTOR_NAMESPACE,
@@ -263,7 +277,11 @@ describe("Web3AuthNoModal", () => {
     } as never;
 
     sdk.exposeSetConnectedWalletConnector(primaryConnector);
-    (sdk as unknown as { commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> } }).commonJRPCProvider = {
+    (
+      sdk as unknown as {
+        commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> };
+      }
+    ).commonJRPCProvider = {
       updateProviderEngineProxy,
     };
 
@@ -346,7 +364,11 @@ describe("Web3AuthNoModal", () => {
     } as never);
 
     (sdk as unknown as { connectors: MockConnector[] }).connectors = [authConnector];
-    (sdk as unknown as { commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> } }).commonJRPCProvider = {
+    (
+      sdk as unknown as {
+        commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> };
+      }
+    ).commonJRPCProvider = {
       updateProviderEngineProxy,
     };
     sdk.exposeSubscribeToConnectorEvents(authConnector);
@@ -485,7 +507,11 @@ describe("Web3AuthNoModal", () => {
     authConnector.getChainIdForLinkedAccount = vi.fn().mockReturnValue("0x1");
 
     (sdk as unknown as { connectors: MockConnector[] }).connectors = [authConnector];
-    (sdk as unknown as { commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> } }).commonJRPCProvider = {
+    (
+      sdk as unknown as {
+        commonJRPCProvider: { updateProviderEngineProxy: ReturnType<typeof vi.fn> };
+      }
+    ).commonJRPCProvider = {
       updateProviderEngineProxy,
     };
     vi.spyOn(sdk as unknown as { createIsolatedWalletConnector: () => Promise<MockConnector> }, "createIsolatedWalletConnector").mockResolvedValue(
@@ -622,7 +648,7 @@ describe("Web3AuthNoModal", () => {
       }
     );
     await Promise.resolve();
-    sdk.status = CONNECTED_STATUSES[0];
+    sdk.status = CONNECTED_STATUSES[0]!;
 
     const authProvider = { request: vi.fn() };
     const primaryConnection: Connection = {
@@ -644,7 +670,9 @@ describe("Web3AuthNoModal", () => {
     sdk.exposeSubscribeToConnectorEvents(inactiveConnector);
 
     inactiveConnector.emit(CONNECTOR_EVENTS.ERRORED, WalletLoginError.connectionError("User rejected request"));
-    inactiveConnector.emit(CONNECTOR_EVENTS.DISCONNECTED, { connector: WALLET_CONNECTORS.METAMASK });
+    inactiveConnector.emit(CONNECTOR_EVENTS.DISCONNECTED, {
+      connector: WALLET_CONNECTORS.METAMASK,
+    });
     inactiveConnector.emit(CONNECTOR_EVENTS.CACHE_CLEAR);
     inactiveConnector.emit(CONNECTOR_EVENTS.REHYDRATION_ERROR, WalletLoginError.connectionError("rehydration failed"));
     await Promise.resolve();
@@ -670,7 +698,7 @@ describe("Web3AuthNoModal", () => {
       }
     );
     await Promise.resolve();
-    sdk.status = CONNECTED_STATUSES[0];
+    sdk.status = CONNECTED_STATUSES[0]!;
 
     const authConnector = new MockConnector({ name: WALLET_CONNECTORS.AUTH } as never);
     (sdk as unknown as { connectors: MockConnector[] }).connectors = [authConnector];
@@ -689,15 +717,27 @@ describe("Web3AuthNoModal", () => {
 
   it("initChainsConfig merges project and user chains with user precedence", () => {
     const sdk = createSdk({
-      chains: [createChain({ chainId: "0x1", displayName: "User chain", rpcTarget: "https://user-rpc.example.com" })],
+      chains: [
+        createChain({
+          chainId: "0x1",
+          displayName: "User chain",
+          rpcTarget: "https://user-rpc.example.com",
+        }),
+      ],
     });
     const projectConfig = createProjectConfig({
-      chains: [createChain({ chainId: "0x1", displayName: "Project chain", rpcTarget: "https://project-rpc.example.com" })],
+      chains: [
+        createChain({
+          chainId: "0x1",
+          displayName: "Project chain",
+          rpcTarget: "https://project-rpc.example.com",
+        }),
+      ],
     });
 
     sdk.exposeInitChainsConfig(projectConfig);
-    expect(sdk.coreOptions.chains[0].displayName).toBe("User chain");
-    expect(sdk.coreOptions.chains[0].rpcTarget).toBe("https://user-rpc.example.com");
+    expect(sdk.coreOptions.chains![0]!.displayName).toBe("User chain");
+    expect(sdk.coreOptions.chains![0]!.rpcTarget).toBe("https://user-rpc.example.com");
   });
 
   it("initChainsConfig validates chain config", () => {
@@ -705,7 +745,11 @@ describe("Web3AuthNoModal", () => {
 
     expect(() => sdk.exposeInitChainsConfig(createProjectConfig({ chains: [] }))).toThrow(WalletInitializationError);
     expect(() =>
-      sdk.exposeInitChainsConfig(createProjectConfig({ chains: [createChain({ chainNamespace: "invalid" as never, chainId: "0x1" })] }))
+      sdk.exposeInitChainsConfig(
+        createProjectConfig({
+          chains: [createChain({ chainNamespace: "invalid" as never, chainId: "0x1" })],
+        })
+      )
     ).toThrow(WalletInitializationError);
     expect(() => sdk.exposeInitChainsConfig(createProjectConfig({ chains: [createChain({ chainId: "1" })] }))).toThrow(WalletInitializationError);
   });
@@ -794,7 +838,11 @@ describe("Web3AuthNoModal", () => {
   it("switchChain no-ops on same chain and throws for unknown chain", async () => {
     const sdk = createSdk();
     const provider = { switchChain: vi.fn() };
-    (sdk as unknown as { commonJRPCProvider: { switchChain: (params: { chainId: string }) => Promise<void> } }).commonJRPCProvider = provider;
+    (
+      sdk as unknown as {
+        commonJRPCProvider: { switchChain: (params: { chainId: string }) => Promise<void> };
+      }
+    ).commonJRPCProvider = provider;
 
     await sdk.switchChain({ chainId: "0x1" });
     expect(provider.switchChain).not.toHaveBeenCalled();
@@ -804,7 +852,15 @@ describe("Web3AuthNoModal", () => {
 
   it("switchChain blocks cross-namespace switch for single-namespace connector", async () => {
     const sdk = createSdk({
-      chains: [createChain(), createChain({ chainNamespace: CHAIN_NAMESPACES.SOLANA, chainId: "0x2", rpcTarget: "", ticker: "SOL" })],
+      chains: [
+        createChain(),
+        createChain({
+          chainNamespace: CHAIN_NAMESPACES.SOLANA,
+          chainId: "0x2",
+          rpcTarget: "",
+          ticker: "SOL",
+        }),
+      ],
     });
     const connector = new MockConnector({
       name: WALLET_CONNECTORS.METAMASK,
@@ -820,7 +876,7 @@ describe("Web3AuthNoModal", () => {
       accessToken: null,
       refreshToken: null,
     };
-    sdk.status = CONNECTED_STATUSES[0];
+    sdk.status = CONNECTED_STATUSES[0]!;
 
     await expect(sdk.switchChain({ chainId: "0x2" })).rejects.toThrow(WalletLoginError);
   });
@@ -835,7 +891,9 @@ describe("Web3AuthNoModal", () => {
   });
 
   it("connectTo resolves in connect-only mode on CONNECTED", async () => {
-    const sdk = createSdk({ initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY });
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
     const ethereumProvider = { request: vi.fn() };
     const commonJRPCProvider = { updateProviderEngineProxy: vi.fn() };
     (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = commonJRPCProvider;
@@ -859,7 +917,9 @@ describe("Web3AuthNoModal", () => {
   });
 
   it("connectTo resolves in connect-and-sign mode after CONNECTED and AUTHORIZED", async () => {
-    const sdk = createSdk({ initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN });
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
+    });
     const ethereumProvider = { request: vi.fn() };
     const commonJRPCProvider = { updateProviderEngineProxy: vi.fn() };
     (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = commonJRPCProvider;
@@ -894,13 +954,25 @@ describe("Web3AuthNoModal", () => {
         defaultChainId: defaultEvmChainId,
         chains: [
           createChain({ chainId: "0x1" }),
-          createChain({ chainId: defaultEvmChainId, displayName: "Sepolia", rpcTarget: "https://rpc.sepolia.org" }),
-          createChain({ chainNamespace: CHAIN_NAMESPACES.SOLANA, chainId: solanaChainId, rpcTarget: "", ticker: "SOL" }),
+          createChain({
+            chainId: defaultEvmChainId,
+            displayName: "Sepolia",
+            rpcTarget: "https://rpc.sepolia.org",
+          }),
+          createChain({
+            chainNamespace: CHAIN_NAMESPACES.SOLANA,
+            chainId: solanaChainId,
+            rpcTarget: "",
+            ticker: "SOL",
+          }),
         ],
       },
       { currentChainId: solanaChainId }
     );
-    const connector = new MockConnector({ name: WALLET_CONNECTORS.METAMASK, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
+    const connector = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
 
     expect(sdk.exposeGetInitialChainIdForConnector(connector).chainId).toBe("0x1");
   });
@@ -911,7 +983,11 @@ describe("Web3AuthNoModal", () => {
       defaultChainId,
       chains: [
         createChain({ chainId: "0x1" }),
-        createChain({ chainId: defaultChainId, displayName: "Solana Mainnet", rpcTarget: "https://rpc.ankr.com/solana" }),
+        createChain({
+          chainId: defaultChainId,
+          displayName: "Solana Mainnet",
+          rpcTarget: "https://rpc.ankr.com/solana",
+        }),
       ],
     });
     const connector = new MockConnector({
@@ -929,7 +1005,11 @@ describe("Web3AuthNoModal", () => {
         defaultChainId: "0x65",
         chains: [
           createChain({ chainId: currentChainId }),
-          createChain({ chainId: "0xaa36a7", displayName: "Sepolia", rpcTarget: "https://rpc.sepolia.org" }),
+          createChain({
+            chainId: "0xaa36a7",
+            displayName: "Sepolia",
+            rpcTarget: "https://rpc.sepolia.org",
+          }),
         ],
       },
       { currentChainId }
@@ -945,7 +1025,14 @@ describe("Web3AuthNoModal", () => {
   it("throws for multichain connectors when defaultChainId is not configured in chains and no current chain is available", () => {
     const sdk = createSdk({
       defaultChainId: "0x65",
-      chains: [createChain({ chainId: "0x1" }), createChain({ chainId: "0xaa36a7", displayName: "Sepolia", rpcTarget: "https://rpc.sepolia.org" })],
+      chains: [
+        createChain({ chainId: "0x1" }),
+        createChain({
+          chainId: "0xaa36a7",
+          displayName: "Sepolia",
+          rpcTarget: "https://rpc.sepolia.org",
+        }),
+      ],
     });
     const connector = new MockConnector({
       name: WALLET_CONNECTORS.METAMASK,
@@ -970,7 +1057,9 @@ describe("Web3AuthNoModal", () => {
   });
 
   it("connectTo rejects on ERRORED event", async () => {
-    const sdk = createSdk({ initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY });
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
     (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = {};
     const connector = new MockConnector({ name: WALLET_CONNECTORS.METAMASK } as never);
     connector.connect = vi.fn(async () => {
@@ -983,7 +1072,9 @@ describe("Web3AuthNoModal", () => {
   });
 
   it("does not connect the user when a blocked social login errors (code 5120)", async () => {
-    const sdk = createSdk({ initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN });
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
+    });
     (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = {};
     const connector = new MockConnector({
       name: WALLET_CONNECTORS.AUTH,
@@ -1003,15 +1094,29 @@ describe("Web3AuthNoModal", () => {
   it("preserves the selected Solana chain for injected wallets without an EVM chain id", async () => {
     const solanaChainId = "0x2";
     const connectorName = "phantom" as WALLET_CONNECTOR_TYPE;
-    const solanaWallet = { accounts: [{ address: "solana-address" }], chains: [] } as unknown as Connection["solanaWallet"];
+    const solanaWallet = {
+      accounts: [{ address: "solana-address" }],
+      chains: [],
+    } as unknown as Connection["solanaWallet"];
     const solanaUserInfo = { name: "solana-user" };
     const sdk = createSdk(
       {
-        chains: [createChain(), createChain({ chainNamespace: CHAIN_NAMESPACES.SOLANA, chainId: solanaChainId, rpcTarget: "", ticker: "SOL" })],
+        chains: [
+          createChain(),
+          createChain({
+            chainNamespace: CHAIN_NAMESPACES.SOLANA,
+            chainId: solanaChainId,
+            rpcTarget: "",
+            ticker: "SOL",
+          }),
+        ],
       },
       { currentChainId: solanaChainId }
     );
-    const evmConnector = new MockConnector({ name: connectorName, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
+    const evmConnector = new MockConnector({
+      name: connectorName,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
     const solanaConnector = new MockConnector({
       name: connectorName,
       connectorNamespace: CHAIN_NAMESPACES.SOLANA,
@@ -1104,7 +1209,7 @@ describe("Web3AuthNoModal", () => {
     });
     // CONNECTED must carry pendingUserConsent=true so downstream listeners (LoginModal, React/Vue contexts)
     // skip mutating their state until the user acts on the consent UI shown by the AUTHORIZED -> CONSENT_REQUIRING flow.
-    expect(connectedListener.mock.calls[0][0]).toMatchObject({ pendingUserConsent: true });
+    expect(connectedListener.mock.calls[0]![0]).toMatchObject({ pendingUserConsent: true });
     expect(sdk.status).toBe(CONNECTOR_STATUS.CONNECTED);
 
     connector.emit(CONNECTOR_EVENTS.AUTHORIZED, {
@@ -1203,9 +1308,18 @@ describe("Web3AuthNoModal", () => {
       updates.push(connectors.map((connector) => connector.name as WALLET_CONNECTOR_TYPE));
     });
 
-    const first = new MockConnector({ name: WALLET_CONNECTORS.METAMASK, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
-    const duplicate = new MockConnector({ name: WALLET_CONNECTORS.METAMASK, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
-    const second = new MockConnector({ name: WALLET_CONNECTORS.AUTH, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
+    const first = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
+    const duplicate = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
+    const second = new MockConnector({
+      name: WALLET_CONNECTORS.AUTH,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
 
     sdk.exposeSetConnectors([first]);
     sdk.exposeSetConnectors([duplicate]);
@@ -1227,8 +1341,14 @@ describe("Web3AuthNoModal", () => {
       activeAccount: null,
     };
     (sdk as unknown as { state: IWeb3AuthState }).state = state;
-    const matching = new MockConnector({ name: WALLET_CONNECTORS.METAMASK, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
-    const nonMatching = new MockConnector({ name: WALLET_CONNECTORS.AUTH, connectorNamespace: CHAIN_NAMESPACES.EIP155 } as never);
+    const matching = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
+    const nonMatching = new MockConnector({
+      name: WALLET_CONNECTORS.AUTH,
+      connectorNamespace: CHAIN_NAMESPACES.EIP155,
+    } as never);
     const multichain = new MockConnector({
       name: WALLET_CONNECTORS.METAMASK,
       connectorNamespace: CONNECTOR_NAMESPACES.MULTICHAIN,
@@ -1239,6 +1359,83 @@ describe("Web3AuthNoModal", () => {
 
     state.cachedConnectorNamespace = CONNECTOR_NAMESPACES.MULTICHAIN;
     expect(sdk.exposeCheckIfAutoConnect(multichain)).toBe(true);
+  });
+
+  it("skips the auth connector when embeddedWalletAuth is empty", async () => {
+    const sdk = createSdk({ multiInjectedProviderDiscovery: false });
+    const names = await sdk.exposeLoadConnectors(
+      createProjectConfig({
+        embeddedWalletAuth: [],
+        externalWalletAuth: {},
+      })
+    );
+
+    expect(names).not.toContain(WALLET_CONNECTORS.AUTH);
+    expect(names).toContain(WALLET_CONNECTORS.METAMASK);
+  });
+
+  it("adds the auth connector when embeddedWalletAuth has an entry", async () => {
+    const sdk = createSdk({ multiInjectedProviderDiscovery: false });
+    const names = await sdk.exposeLoadConnectors(
+      createProjectConfig({
+        embeddedWalletAuth: [{ authConnection: "google", authConnectionId: "web3auth", isDefault: true }],
+        externalWalletAuth: {},
+      })
+    );
+
+    expect(names).toContain(WALLET_CONNECTORS.AUTH);
+  });
+
+  it("does not request the auth token from the CONNECTED handler in connect-and-sign mode when ssr is true", async () => {
+    const storage = createMockStorage();
+    const sdk = createSdk({
+      ssr: true,
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
+      storage: { sessionId: storage },
+    });
+    const getAuthTokenInfo = vi.fn(async () => ({ idToken: "id-token" }));
+    const connector = emitMetaMaskConnected(sdk, { request: vi.fn().mockResolvedValue(["0xAbC123"]) }, { getAuthTokenInfo });
+
+    await vi.waitFor(() => {
+      expect(sdk.status).toBe(CONNECTOR_STATUS.CONNECTED);
+    });
+    expect(getAuthTokenInfo).not.toHaveBeenCalled();
+
+    connector.emit(CONNECTOR_EVENTS.AUTHORIZED, {
+      connector: WALLET_CONNECTORS.METAMASK,
+      authTokenInfo: {
+        idToken: "id-token",
+        accessToken: "access-token",
+        refreshToken: "refresh-token",
+      },
+    });
+    await vi.waitFor(async () => {
+      const stateJson = await storage.get(WEB3AUTH_STATE_STORAGE_KEY);
+      expect(JSON.parse(stateJson!).idToken).toBe("id-token");
+    });
+
+    const restored = createSdk({
+      ssr: true,
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
+      storage: { sessionId: storage },
+    });
+    await vi.waitFor(() => {
+      expect(restored.idToken).toBe("id-token");
+      expect(restored.status).toBe(CONNECTOR_STATUS.AUTHORIZED);
+    });
+  });
+
+  it("still requests the auth token from the CONNECTED handler in connect-only mode when ssr is true", async () => {
+    const sdk = createSdk({
+      ssr: true,
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
+    const getAuthTokenInfo = vi.fn(async () => ({ idToken: "id-token" }));
+    emitMetaMaskConnected(sdk, { request: vi.fn().mockResolvedValue(["0xAbC123"]) }, { getAuthTokenInfo });
+
+    await vi.waitFor(() => {
+      expect(getAuthTokenInfo).toHaveBeenCalledTimes(1);
+    });
   });
 });
 
@@ -1257,8 +1454,11 @@ function createSdk(overrides: Record<string, unknown> = {}, initialState?: Recor
   );
 }
 
-function emitMetaMaskConnected(sdk: TestWeb3AuthNoModal, ethereumProvider: unknown): MockConnector {
-  const connector = new MockConnector({ name: WALLET_CONNECTORS.METAMASK } as never);
+function emitMetaMaskConnected(sdk: TestWeb3AuthNoModal, ethereumProvider: unknown, connectorOverrides: Partial<MockConnector> = {}): MockConnector {
+  const connector = new MockConnector({
+    name: WALLET_CONNECTORS.METAMASK,
+    ...connectorOverrides,
+  } as never);
   (sdk as unknown as { connectors: MockConnector[] }).connectors = [connector];
   sdk.exposeSubscribeToConnectorEvents(connector);
   (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = {

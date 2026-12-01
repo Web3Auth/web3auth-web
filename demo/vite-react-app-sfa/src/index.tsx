@@ -1,5 +1,4 @@
 import "./index.css";
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type Web3AuthContextConfig, Web3AuthProvider } from "@web3auth/modal/react";
 import { WagmiProvider } from "@web3auth/modal/react/wagmi";
@@ -19,7 +18,7 @@ const web3authConfig: Web3AuthContextConfig = {
     useSFAKey: true,
     enableLogging: true,
     web3AuthNetwork: "sapphire_devnet",
-    clientId: clientId
+    clientId: clientId,
   },
 };
 

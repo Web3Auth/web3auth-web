@@ -1,5 +1,4 @@
 import "./App.css";
-
 import { SafeEventEmitterProvider, WALLET_CONNECTORS } from "@web3auth/modal";
 import { Web3AuthNoModal } from "@web3auth/no-modal";
 import { useEffect, useState } from "react";
@@ -24,10 +23,11 @@ function App() {
         setWeb3auth(web3auth);
 
         await web3auth.init();
-        if (web3auth.connectedConnectorName && web3auth.provider) {
+        if (web3auth.connected && web3auth.provider) {
           setProvider(web3auth.provider);
         }
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error(error);
       }
     };
@@ -40,8 +40,8 @@ function App() {
       uiConsole("web3auth not initialized yet");
       return;
     }
-    const web3authProvider = await web3auth.connectTo(WALLET_CONNECTORS.AUTH, { authConnection: "google" });
-    setProvider(web3authProvider);
+    const connection = await web3auth.connectTo(WALLET_CONNECTORS.AUTH, { authConnection: "google" });
+    setProvider(connection?.ethereumProvider ?? null);
   };
 
   const getAuthTokenInfo = async () => {

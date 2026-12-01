@@ -1,8 +1,10 @@
 import "./App.css";
-import styles from "./styles/Home.module.css";
-import Main from "./components/Main";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+
+import Main from "./components/Main";
 import { GOOGLE_CLIENT_ID } from "./config";
+
+import styles from "./styles/Home.module.css";
 
 function App() {
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CONNECTOR_INITIAL_AUTHENTICATION_MODE } from "@web3auth/modal";
 import {
   useCheckout,
   useEnableMFA,
@@ -15,7 +16,9 @@ import {
 import { useConnection, useBalance, useChainId, useSignMessage, useSignTypedData, useSwitchChain, useChains } from "wagmi";
 
 const Main = () => {
-  const { provider, isConnected } = useWeb3Auth();
+  const { isConnected, isAuthorized, web3Auth } = useWeb3Auth();
+  const showLoggedInView =
+    web3Auth?.coreOptions.initialAuthenticationMode === CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY ? isConnected : isAuthorized;
   const { mutate: switchChain } = useSwitchChain();
   const chains = useChains();
   const chainId = useChainId();
@@ -33,6 +36,7 @@ const Main = () => {
   const { showWalletUI, loading: isWalletUILoading, error: walletUIError } = useWalletUI();
   const { token, loading: isUserTokenLoading, error: userTokenError, getAuthTokenInfo } = useAuthTokenInfo();
 
+  // eslint-disable-next-line no-console
   console.log("isConnected", isConnected, balance);
 
   const loggedInView = (
@@ -224,7 +228,7 @@ const Main = () => {
     <div className="grid">
       <p>Web3Auth: {isConnected ? "Connected" : "Disconnected"}</p>
       <p>Wagmi: {isWagmiConnected ? "Connected" : "Disconnected"}</p>
-      {provider ? loggedInView : unloggedInView}
+      {showLoggedInView ? loggedInView : unloggedInView}
     </div>
   );
 };

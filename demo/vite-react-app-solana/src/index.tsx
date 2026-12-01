@@ -1,5 +1,4 @@
 import "./index.css";
-
 import { type Web3AuthContextConfig, Web3AuthProvider } from "@web3auth/modal/react";
 import { SolanaProvider } from "@web3auth/modal/react/solana";
 import { StrictMode } from "react";

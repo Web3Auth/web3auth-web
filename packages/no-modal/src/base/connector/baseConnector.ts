@@ -181,7 +181,7 @@ export abstract class BaseConnector<T> extends SafeEventEmitter<ConnectorEvents>
         authServer: params.authServer,
         web3AuthClientId: this.coreOptions.clientId,
         web3AuthNetwork: this.coreOptions.web3AuthNetwork,
-        sessionTimeout: this.coreOptions.sessionTime,
+        sessionTimeout: this.coreOptions.sessionTime!,
         deviceInfo: getDeviceInfo(),
       });
     } catch (error) {
@@ -257,7 +257,9 @@ export abstract class BaseConnector<T> extends SafeEventEmitter<ConnectorEvents>
   abstract getAuthTokenInfo(chainId?: string): Promise<AuthTokenInfo>;
   abstract generateChallengeAndSign(
     authServerUrl?: string,
-    accounts?: string[]
+    accounts?: string[],
+    chainId?: string,
+    purpose?: "login" | "link"
   ): Promise<{ challenge: string; signature: string; chainNamespace: ChainNamespaceType }>;
   abstract switchChain(params: { chainId: string }): Promise<void>;
 }
