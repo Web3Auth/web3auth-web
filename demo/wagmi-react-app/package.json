@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@toruslabs/oxlint-config-react": "^1.0.0",
-    "@toruslabs/torus-scripts": "^9.0.1",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

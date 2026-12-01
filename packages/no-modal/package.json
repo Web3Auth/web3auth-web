@@ -177,10 +177,10 @@
     "@solana/client": "^1.7.0",
     "@solana/kit": "^8.6.0",
     "@solana/wallet-standard-features": "^1.5.0",
-    "@toruslabs/base-controllers": "^10.0.0",
+    "@toruslabs/base-controllers": "^11.0.1",
     "@toruslabs/constants": "^17.0.0",
     "@toruslabs/eccrypto": "^8.0.0",
-    "@toruslabs/ethereum-controllers": "^10.0.0",
+    "@toruslabs/ethereum-controllers": "^11.0.1",
     "@toruslabs/http-helpers": "^10.1.0",
     "@toruslabs/loglevel-sentry": "^10.0.0",
     "@toruslabs/metadata-helpers": "^9.0.0",
@@ -193,7 +193,7 @@
     "@walletconnect/types": "^2.26.1",
     "@walletconnect/utils": "^2.26.1",
     "@web3auth/auth": "^12.0.0",
-    "@web3auth/ws-embed": "^7.0.0",
+    "@web3auth/ws-embed": "^7.1.1",
     "bignumber.js": "^11.1.5",
     "deepmerge": "^4.3.1",
     "ethers": "^6.17.0",
@@ -220,9 +220,9 @@
     "vue": "^3.5.46",
     "wagmi": "^3.7.11",
     "vite-plus": "1.8.0",
-    "@toruslabs/torus-scripts": "^9.0.2",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@toruslabs/config": "^5.0.0",
-    "@toruslabs/oxlint-config-typescript": "^1.1.0"
+    "@toruslabs/oxlint-config-typescript": "^1.1.1"
   },
   "peerDependencies": {
     "@base-org/account": "^2.6.0",
@@ -231,7 +231,7 @@
     "@x402/evm": "^2.32.0",
     "@x402/fetch": "^2.32.0",
     "@x402/svm": "^2.32.0",
-    "react": ">=18.3.1",
+    "react": ">=19",
     "viem": ">=2.58.8",
     "vue": "^3.5.46"
   },
