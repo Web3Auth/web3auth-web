@@ -217,7 +217,7 @@
     "vue": "^3.5.46",
     "wagmi": "^3.7.11",
     "vite-plus": "1.8.0",
-    "@toruslabs/torus-scripts": "^9.0.2",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@toruslabs/config": "^5.0.0",
     "@toruslabs/oxlint-config-react": "^1.0.0",
     "oxlint-tailwindcss": "^1.17.2"
