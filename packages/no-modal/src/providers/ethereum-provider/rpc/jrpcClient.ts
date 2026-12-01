@@ -1,5 +1,5 @@
 import { createFetchMiddleware } from "@toruslabs/base-controllers";
-import { JRPCEngineV2, JRPCRequest, type MiddlewareConstraint, MiddlewareParams } from "@web3auth/auth";
+import { type Json, JRPCEngineV2, JRPCRequest, type MiddlewareConstraint, MiddlewareParams } from "@web3auth/auth";
 
 import type { CustomChainConfig } from "../../../base";
 
@@ -12,7 +12,7 @@ function createEthChainIdMiddleware(chainId: string): MiddlewareConstraint {
 
 function createEthProviderConfigMiddleware(providerConfig: CustomChainConfig): MiddlewareConstraint {
   return ({ request, next }: MiddlewareParams<JRPCRequest<unknown>>) => {
-    if (request.method === "eth_provider_config") return providerConfig;
+    if (request.method === "eth_provider_config") return providerConfig as Json;
     return next(request);
   };
 }
