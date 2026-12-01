@@ -4,7 +4,7 @@ import Client from "@walletconnect/sign-client";
 import { SessionTypes } from "@walletconnect/types";
 import { getSdkError, isValidArray } from "@walletconnect/utils";
 import { EVM_METHOD_TYPES } from "@web3auth/ws-embed";
-import deepmerge from "deepmerge";
+import createDeepmerge from "@fastify/deepmerge";
 import { generateSiweNonce } from "viem/siwe";
 
 import {
@@ -46,6 +46,8 @@ import { getWalletConnectV2Settings } from "./config";
 import { IConnectorSettings, WalletConnectV2ConnectorOptions } from "./interface";
 import { WalletConnectV2Provider } from "./WalletConnectV2Provider";
 import { WCSolanaWallet } from "./wcSolanaWallet";
+
+const deepmerge = createDeepmerge();
 
 class WalletConnectV2Connector extends BaseConnector<void> {
   readonly name: WALLET_CONNECTOR_TYPE = WALLET_CONNECTORS.WALLET_CONNECT_V2;

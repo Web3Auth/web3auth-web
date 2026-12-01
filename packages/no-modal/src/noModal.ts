@@ -18,7 +18,7 @@ import {
   UX_MODE,
 } from "@web3auth/auth";
 import { WsEmbedParams } from "@web3auth/ws-embed";
-import deepmerge from "deepmerge";
+import createDeepmerge from "@fastify/deepmerge";
 
 import { AccountLinkingError, type LinkAccountParams, type LinkAccountResult, UnlinkAccountResult } from "./account-linking";
 import {
@@ -99,6 +99,8 @@ import { METAMASK_ERC_6963_PROVIDER_RDNS, metaMaskConnector } from "./connectors
 import { walletServicesPlugin } from "./plugins/wallet-services-plugin";
 import { type AccountAbstractionProvider } from "./providers/account-abstraction-provider";
 import { CommonJRPCProvider } from "./providers/base-provider";
+
+const deepmerge = createDeepmerge({ all: true });
 
 const PRIMARY_CONNECTED_WALLET_KEY = "__primary__";
 type ConnectedWalletAccountRef = LinkedAccountInfo | Pick<LinkedAccountInfo, "id" | "isPrimary"> | null | undefined;
@@ -858,11 +860,11 @@ export class Web3AuthNoModal extends SafeEventEmitter<Web3AuthNoModalEvents> imp
   }
 
   protected initUIConfig(projectConfig: ProjectConfig) {
-    this.coreOptions.uiConfig = deepmerge.all([
+    this.coreOptions.uiConfig = deepmerge(
       { mode: "light", uxMode: UX_MODE.POPUP },
       cloneDeep(projectConfig.whitelabel || {}),
-      this.coreOptions.uiConfig || {},
-    ]);
+      this.coreOptions.uiConfig || {}
+    );
   }
 
   protected initSessionTimeConfig(projectConfig: ProjectConfig) {
@@ -911,7 +913,7 @@ export class Web3AuthNoModal extends SafeEventEmitter<Web3AuthNoModalEvents> imp
       buttonPosition: portfolioWidgetPosition,
       defaultPortfolio,
     };
-    const whiteLabel = deepmerge.all([projectConfigWhiteLabel, this.coreOptions.walletServicesConfig?.whiteLabel || {}]);
+    const whiteLabel = deepmerge(projectConfigWhiteLabel, this.coreOptions.walletServicesConfig?.whiteLabel || {});
 
     const confirmationStrategy =
       this.coreOptions.walletServicesConfig?.confirmationStrategy ??
