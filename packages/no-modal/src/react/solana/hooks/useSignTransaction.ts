@@ -12,12 +12,12 @@ export type IUseSignTransaction = {
   /**
    * Signs a transaction and returns the signature
    * @param transaction - Compiled transaction from \@solana/kit
-   * @returns The signature of the transaction encoded in base58
+   * @returns The signature of the transaction encoded in base58. No value when signing fails.
    */
-  signTransaction: (transaction: Transaction) => Promise<string>;
+  signTransaction: (transaction: Transaction) => Promise<string | undefined>;
 };
 
-export const useSignTransaction = () => {
+export const useSignTransaction = (): IUseSignTransaction => {
   const { solanaWallet } = useSolanaWallet();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Web3AuthError | null>(null);

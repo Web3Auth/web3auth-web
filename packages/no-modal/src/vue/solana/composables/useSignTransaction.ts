@@ -11,9 +11,9 @@ export type IUseSignTransaction = {
   /**
    * Signs a transaction and returns the base64-encoded wire transaction.
    * @param transaction - Compiled transaction from \@solana/kit
-   * @returns The signed transaction encoded as a base64 wire transaction
+   * @returns The signed transaction encoded as a base64 wire transaction. No value when signing fails.
    */
-  signTransaction: (transaction: Transaction) => Promise<string>;
+  signTransaction: (transaction: Transaction) => Promise<string | undefined>;
 };
 
 export const useSignTransaction = (): IUseSignTransaction => {
@@ -33,8 +33,6 @@ export const useSignTransaction = (): IUseSignTransaction => {
     } catch (err) {
       log.error("Error signing transaction", err);
       error.value = err as Web3AuthError;
-      // keep the previous (undefined) result on failure without widening the public composable type
-      return undefined as unknown as string;
     } finally {
       loading.value = false;
     }

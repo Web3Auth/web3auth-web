@@ -7,7 +7,7 @@ export type IUseSignMessage = {
   loading: Ref<boolean>;
   error: Ref<Web3AuthError | null>;
   data: Ref<string | null>;
-  signMessage: (message: string, from?: string) => Promise<string>;
+  signMessage: (message: string, from?: string) => Promise<string | undefined>;
 };
 
 export const useSignMessage = (): IUseSignMessage => {
@@ -27,8 +27,6 @@ export const useSignMessage = (): IUseSignMessage => {
     } catch (err) {
       log.error("Error signing message", err);
       error.value = err as Web3AuthError;
-      // keep the previous (undefined) result on failure without widening the public composable type
-      return undefined as unknown as string;
     } finally {
       loading.value = false;
     }

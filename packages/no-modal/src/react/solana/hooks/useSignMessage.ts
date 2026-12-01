@@ -7,7 +7,7 @@ export type IUseSignMessage = {
   loading: boolean;
   error: Web3AuthError | null;
   data: string | null;
-  signMessage: (message: string) => Promise<string>;
+  signMessage: (message: string) => Promise<string | undefined>;
 };
 
 export const useSignMessage = (): IUseSignMessage => {
@@ -27,8 +27,6 @@ export const useSignMessage = (): IUseSignMessage => {
         return signature;
       } catch (error) {
         setError(error as Web3AuthError);
-        // keep the previous (undefined) result on failure without widening the public hook type
-        return undefined as unknown as string;
       } finally {
         setLoading(false);
       }
