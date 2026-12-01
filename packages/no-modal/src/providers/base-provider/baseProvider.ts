@@ -89,7 +89,7 @@ export abstract class BaseProvider<C extends BaseProviderConfig, S extends BaseP
     if (!args || typeof args !== "object" || Array.isArray(args)) {
       throw rpcErrors.invalidRequest({
         message: WalletProviderError.invalidRequestArgs().message,
-        data: { ...(args || {}), cause: WalletProviderError.invalidRequestArgs().message },
+        data: { ...args, cause: WalletProviderError.invalidRequestArgs().message },
       });
     }
 
@@ -98,14 +98,14 @@ export abstract class BaseProvider<C extends BaseProviderConfig, S extends BaseP
     if (typeof method !== "string" || method.length === 0) {
       throw rpcErrors.invalidRequest({
         message: WalletProviderError.invalidRequestMethod().message,
-        data: { ...(args || {}), cause: WalletProviderError.invalidRequestMethod().message },
+        data: { ...args, cause: WalletProviderError.invalidRequestMethod().message },
       });
     }
 
     if (params !== undefined && !Array.isArray(params) && (typeof params !== "object" || params === null)) {
       throw rpcErrors.invalidRequest({
         message: WalletProviderError.invalidRequestParams().message,
-        data: { ...(args || {}), cause: WalletProviderError.invalidRequestParams().message },
+        data: { ...args, cause: WalletProviderError.invalidRequestParams().message },
       });
     }
 

@@ -1,3 +1,4 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { AuthConnectionConfigItem, BUILD_ENV, serializeError } from "@web3auth/auth";
 import {
   ANALYTICS_EVENTS,
@@ -47,7 +48,6 @@ import {
   withAbort,
 } from "@web3auth/no-modal";
 import { AccountLinkingError, formatAccountLinkingErrorMessage } from "@web3auth/no-modal/account-linking";
-import createDeepmerge from "@fastify/deepmerge";
 
 import { defaultConnectorsModalConfig } from "./config";
 import { type ConnectorsModalConfig, type IWeb3AuthModal, type ModalConfig } from "./interface";
@@ -684,7 +684,7 @@ export class Web3Auth extends Web3AuthNoModal implements IWeb3AuthModal {
 
       this.modalConfig.connectors![connectorName] = {
         ...defaultConnectorConfig,
-        ...(this.modalConfig?.connectors?.[connectorName] || {}),
+        ...this.modalConfig?.connectors?.[connectorName],
       };
 
       // check if connector is configured/added by user and exist in connectors map.

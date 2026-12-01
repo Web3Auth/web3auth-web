@@ -1,10 +1,10 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { getErrorAnalyticsProperties, signChallenge } from "@toruslabs/base-controllers";
 import type { Wallet } from "@wallet-standard/base";
 import Client from "@walletconnect/sign-client";
 import { SessionTypes } from "@walletconnect/types";
 import { getSdkError, isValidArray } from "@walletconnect/utils";
 import { EVM_METHOD_TYPES } from "@web3auth/ws-embed";
-import createDeepmerge from "@fastify/deepmerge";
 import { generateSiweNonce } from "viem/siwe";
 
 import {
@@ -90,12 +90,12 @@ class WalletConnectV2Connector extends BaseConnector<void> {
     if (qrcodeModal) this.connectorOptions.connectorSettings!.qrcodeModal = qrcodeModal;
     if (walletConnectInitOptions)
       this.connectorOptions.connectorSettings!.walletConnectInitOptions = {
-        ...(this.connectorOptions.connectorSettings!.walletConnectInitOptions ?? {}),
+        ...this.connectorOptions.connectorSettings!.walletConnectInitOptions,
         ...walletConnectInitOptions,
       };
 
     const { loginSettings } = options;
-    if (loginSettings) this.connectorOptions.loginSettings = { ...(this.connectorOptions.loginSettings || {}), ...loginSettings };
+    if (loginSettings) this.connectorOptions.loginSettings = { ...this.connectorOptions.loginSettings, ...loginSettings };
   }
 
   get connected(): boolean {

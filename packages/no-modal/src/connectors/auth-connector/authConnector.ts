@@ -1,3 +1,4 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { ChainNamespaceType, getCaipChainId, type ProviderConfig } from "@toruslabs/base-controllers";
 import { CITADEL_SERVER_MAP } from "@toruslabs/constants";
 import { get, put } from "@toruslabs/http-helpers";
@@ -22,7 +23,6 @@ import {
   version,
 } from "@web3auth/auth";
 import { type default as WsEmbed, WS_EMBED_LOGIN_MODE } from "@web3auth/ws-embed";
-import createDeepmerge from "@fastify/deepmerge";
 
 import {
   AccountLinkingError,
@@ -1006,8 +1006,8 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
     if (!providerConfig?.authConnection) throw WalletLoginError.connectionError("Invalid auth connection.");
 
     const jwtParams = {
-      ...(providerConfig.jwtParameters || {}),
-      ...(params.extraLoginOptions || {}),
+      ...providerConfig.jwtParameters,
+      ...params.extraLoginOptions,
       login_hint: params.loginHint || params.extraLoginOptions?.login_hint,
     } as Auth0ClientOptions;
 
@@ -1020,7 +1020,7 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
       loginSource: "web3auth-web",
     };
     loginParams.extraLoginOptions = {
-      ...(loginParams.extraLoginOptions || {}),
+      ...loginParams.extraLoginOptions,
       login_hint: params.loginHint || params.extraLoginOptions?.login_hint,
     };
     delete loginParams.chainId;
@@ -1174,8 +1174,8 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
     const loginParams: Partial<AuthLoginParams> & { chainId?: string } = cloneDeep(params);
 
     const finalExtraLoginOptions = {
-      ...(loginConfig?.jwtParameters || {}),
-      ...(params.extraLoginOptions || {}),
+      ...loginConfig?.jwtParameters,
+      ...params.extraLoginOptions,
     } as Auth0ClientOptions;
 
     let finalUserId;
@@ -1301,7 +1301,7 @@ export const authConnector = (params?: AuthConnectorFuncParams): ConnectorFn => 
     return new AuthConnector({
       connectorSettings: finalConnectorSettings,
       walletServicesSettings: finalWsSettings,
-      loginSettings: { ...(params?.loginSettings || {}), mfaLevel: coreOptions.mfaLevel },
+      loginSettings: { ...params?.loginSettings, mfaLevel: coreOptions.mfaLevel },
       coreOptions,
       analytics,
       authConnectionConfig: projectConfig!.embeddedWalletAuth,

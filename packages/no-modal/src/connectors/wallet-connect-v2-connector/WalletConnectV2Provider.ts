@@ -25,7 +25,7 @@ export class WalletConnectV2Provider extends BaseProvider<BaseProviderConfig, Wa
   constructor({ config, state, connector }: { config: WalletConnectV2ProviderConfig; state?: BaseProviderState; connector?: ISignClient }) {
     super({
       config: { chain: config.chain, chains: config.chains, skipLookupNetwork: !!config.skipLookupNetwork },
-      state: { ...(state || {}), chainId: "loading", accounts: [] },
+      state: { ...state, chainId: "loading", accounts: [] },
     });
     this.connector = connector || null;
   }

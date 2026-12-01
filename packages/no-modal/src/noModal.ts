@@ -1,3 +1,4 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { type CaipAccountId } from "@metamask/connect-evm";
 import { BUTTON_POSITION, CONFIRMATION_STRATEGY } from "@toruslabs/base-controllers";
 import {
@@ -18,7 +19,6 @@ import {
   UX_MODE,
 } from "@web3auth/auth";
 import { WsEmbedParams } from "@web3auth/ws-embed";
-import createDeepmerge from "@fastify/deepmerge";
 
 import { AccountLinkingError, type LinkAccountParams, type LinkAccountResult, UnlinkAccountResult } from "./account-linking";
 import {

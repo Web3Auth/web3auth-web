@@ -1,6 +1,6 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { AUTH_CONNECTION, AUTH_CONNECTION_TYPE } from "@web3auth/auth";
 import { cloneDeep, CONNECTOR_NAMES, log, WALLET_CONNECTOR_TYPE, WALLET_CONNECTORS, WIDGET_TYPE } from "@web3auth/no-modal";
-import createDeepmerge from "@fastify/deepmerge";
 import {
   createContext,
   type Dispatch,
