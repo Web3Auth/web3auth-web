@@ -1,7 +1,5 @@
 # Web3Auth
 
-[![lerna](https://img.shields.io/badge/maintained%20with-lerna-cc00ff.svg)](https://lerna.js.org/)
-[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square)](https://github.com/prettier/prettier)
 ![npm](https://img.shields.io/npm/dw/@web3auth/modal)
 
 Web3Auth is where passwordless auth meets non-custodial key infrastructure for Web3 apps and wallets. By aggregating OAuth (Google, Twitter, Discord) logins, different wallets and innovative Multi Party Computation (MPC) - Web3Auth provides a seamless login experience to every user on your application.
@@ -128,9 +126,9 @@ export default web3AuthContextConfig;
 ```html
 <!-- App.vue -->
 <script setup lang="ts">
-import Home from "./Home.vue";
-import { Web3AuthProvider } from "@web3auth/modal/vue";
-import web3AuthContextConfig from "./web3authContext";
+  import Home from "./Home.vue";
+  import { Web3AuthProvider } from "@web3auth/modal/vue";
+  import web3AuthContextConfig from "./web3authContext";
 </script>
 
 <template>
@@ -203,40 +201,16 @@ The Web3Auth Modal SDK offers a rich set of advanced configuration options:
 
 ## ⏪ Requirements
 
-- All packages require a peer dependency of `@babel/runtime`
-- Node 18+
+- Node 24.22.0+ and npm 12+
 
 ## 🧳 Bundling
 
-This module is distributed in 4 formats
+Each package is distributed in 2 formats:
 
-- `esm` build `dist/package.esm.js` in es6 format
-- `commonjs` build `dist/package.cjs.js` in es5 format
-- `umd` build `dist/package.umd.min.js` in es5 format without polyfilling corejs minified
+- `esm` build `dist/lib.esm/index.js`
+- `commonjs` build `dist/lib.cjs/index.js`
 
-By default, the appropriate format is used for your specified usecase
-You can use a different format (if you know what you're doing) by referencing the correct file
-
-The cjs build is not polyfilled with core-js.
-It is upto the user to polyfill based on the browserlist they target
-
-### Directly in Browser
-
-CDN's serve the non-core-js polyfilled version by default. You can use a different
-
-Please replace package and version with the appropriate package name
-
-#### `jsdeliver`
-
-```js
-<script src="https://cdn.jsdelivr.net/npm/@web3auth/PACKAGE@VERSION"></script>
-```
-
-#### `unpkg`
-
-```js
-<script src="https://unpkg.com/@web3auth/PACKAGE@VERSION"></script>
-```
+Types are in `dist/lib.cjs/index.d.ts`. The builds are not polyfilled. The ESM build imports its dependencies, so it is not a standalone browser script. Use a bundler.
 
 ## 🩹 Examples
 

@@ -8,7 +8,7 @@ import {
   type Web3AuthError,
   type Web3AuthNoModalEvents,
 } from "@web3auth/no-modal";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { LoginModal } from "../src/ui";
 import { createWalletRegistry } from "./helpers";
