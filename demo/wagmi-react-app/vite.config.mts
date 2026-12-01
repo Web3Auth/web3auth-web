@@ -8,7 +8,6 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   fmt: {
     ...formatPreset(),
-    sortImports: false,
   },
   lint: reactLintPreset(),
   plugins: [react()],

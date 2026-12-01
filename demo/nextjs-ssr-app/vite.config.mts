@@ -5,7 +5,6 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   fmt: {
     ...formatPreset(),
-    sortImports: false,
     ignorePatterns: ["**/.next/**", "**/node_modules/**", "**/package-lock.json"],
   },
   lint: {

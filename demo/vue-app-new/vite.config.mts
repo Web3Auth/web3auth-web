@@ -23,7 +23,6 @@ export default defineConfig(({ mode }) => {
   return {
     fmt: {
       ...formatPreset(),
-      sortImports: false,
       htmlWhitespaceSensitivity: "ignore",
     },
     lint: {
