@@ -36,7 +36,7 @@ const parseConsoleBody = (text: string) => {
 };
 
 watch(
-  [chainId, chainNamespace],
+  [() => chainId.value, () => chainNamespace.value],
   ([id, namespace]) => {
     isOnBaseSepolia.value = namespace === CHAIN_NAMESPACES.EIP155 && id?.toLowerCase() === BASE_SEPOLIA_CHAIN_ID.toLowerCase();
     isOnSolanaDevnet.value = namespace === CHAIN_NAMESPACES.SOLANA && id?.toLowerCase() === SOLANA_DEVNET_CHAIN_ID.toLowerCase();
@@ -52,6 +52,7 @@ const onSwitchToBaseSepolia = async () => {
     const data = await switchChainAsync({ chainId: Number(newChain.chainId) });
     emit("print-to-console", "switchedChain", { chainId: data.id });
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error("Error", err);
     emit("print-to-console", "switchedChain error", err instanceof Error ? err.message : String(err));
   } finally {

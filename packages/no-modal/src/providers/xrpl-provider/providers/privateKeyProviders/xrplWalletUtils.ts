@@ -1,11 +1,17 @@
 import { hexToBytes } from "@toruslabs/metadata-helpers";
 import { JRPCRequest, providerErrors, rpcErrors } from "@web3auth/auth";
 import { generateSeed, sign } from "ripple-keypairs";
-import { Client, deriveAddress, SubmitResponse, Transaction, Wallet } from "xrpl";
+import { Client, deriveAddress, SubmitResponse, SubmittableTransaction, Transaction, Wallet } from "xrpl";
 import ECDSA from "xrpl/dist/npm/ECDSA";
 
 import { CustomChainConfig } from "../../../../base";
 import { IXrplProviderHandlers, KeyPair } from "../../rpc/xrplRpcMiddlewares";
+
+const PSEUDO_TRANSACTION_TYPES = new Set(["EnableAmendment", "SetFee", "UNLModify"]);
+
+const isSubmittableTransaction = (transaction: Transaction): transaction is SubmittableTransaction => {
+  return !PSEUDO_TRANSACTION_TYPES.has(transaction.TransactionType);
+};
 
 const deriveKeypair = (web3authKey: string): { publicKey: string; privateKey: string } => {
   const seed = generateSeed({ entropy: hexToBytes(web3authKey.padStart(64, "0")), algorithm: "ecdsa-secp256k1" });
@@ -53,6 +59,9 @@ export async function getProviderHandlers({
     submitTransaction: async (req: JRPCRequest<{ transaction: Transaction }>): Promise<SubmitResponse> => {
       const { transaction } = req.params || {};
       if (!transaction) throw rpcErrors.invalidParams("Invalid params, req.params.transaction is required");
+      if (!isSubmittableTransaction(transaction)) {
+        throw rpcErrors.invalidParams("Invalid params, req.params.transaction cannot be submitted");
+      }
       const { publicKey, privateKey } = deriveKeypair(web3authKey);
       const wallet = new Wallet(publicKey, privateKey);
       const res = await client.submit(transaction, { wallet });

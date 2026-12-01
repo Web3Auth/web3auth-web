@@ -36,6 +36,7 @@ const Main = () => {
   const { showWalletUI, loading: isWalletUILoading, error: walletUIError } = useWalletUI();
   const { token, loading: isUserTokenLoading, error: userTokenError, getAuthTokenInfo } = useAuthTokenInfo();
 
+  // eslint-disable-next-line no-console
   console.log("isConnected", isConnected, balance);
 
   const loggedInView = (

@@ -6,7 +6,7 @@ import { useConnection, useSignMessage } from "wagmi";
 import styles from "../styles/Home.module.css";
 
 const Main = () => {
-  const { provider, isConnected } = useWeb3Auth();
+  const { isConnected } = useWeb3Auth();
   const { connect, connectTo, loading: connecting, error: connectingError } = useWeb3AuthConnect();
   const { disconnect } = useWeb3AuthDisconnect();
   const { isConnected: isWagmiConnected } = useConnection();
@@ -34,9 +34,11 @@ const Main = () => {
   );
 
   const onGoogleLogin = async (response: CredentialResponse) => {
+    // eslint-disable-next-line no-console
     console.log(response);
     const idToken = response.credential;
     if (!idToken) {
+      // eslint-disable-next-line no-console
       console.error("No idToken present");
       return;
     }
@@ -83,7 +85,7 @@ const Main = () => {
     <div className={styles.grid}>
       <p>Web3Auth: {isConnected ? "Connected" : "Disconnected"}</p>
       <p>Wagmi: {isWagmiConnected ? "Connected" : "Disconnected"}</p>
-      {provider ? loggedInView : unloggedInView}
+      {isConnected ? loggedInView : unloggedInView}
     </div>
   );
 };

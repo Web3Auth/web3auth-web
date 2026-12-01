@@ -28,6 +28,7 @@ function App() {
           setProvider(web3auth.provider);
         }
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error(error);
       }
     };

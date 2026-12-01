@@ -94,12 +94,6 @@ export default defineConfig({
               await writeFile(file, `${injector}${body}`);
             }
           }
-          const entry = bundle["index.js"];
-          if (entry?.type === "chunk") {
-            const file = path.join(outputOptions.dir, entry.fileName);
-            const source = await readFile(file, "utf8");
-            if (!source.startsWith('"use client"')) await writeFile(file, `"use client";\n${source}`);
-          }
         },
       },
     ],
