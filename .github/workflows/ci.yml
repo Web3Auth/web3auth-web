@@ -152,7 +152,7 @@ jobs:
         run: aws s3 sync ./demo/vue-app-new/dist s3://demo-sdk.web3auth.io --no-progress --region us-east-1
 
       - name: Invalidate vue app new CloudFront
-        uses: chaitanyapotti/cloudfront-update-distribution@b120c0220453e292a43e5563f008f8e9e52858d6 # v5
+        uses: chaitanyapotti/cloudfront-update-distribution@a124923d2895c64e694ed27927d6cb75e2b13820 # v6
         with:
           cloudfront-distribution-id: ${{ secrets.AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID }}
           cloudfront-invalidation-path: "/*"
