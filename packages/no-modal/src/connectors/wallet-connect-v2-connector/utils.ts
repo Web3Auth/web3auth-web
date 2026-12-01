@@ -3,7 +3,7 @@ import type { EngineTypes } from "@walletconnect/types";
 import type { ChainNamespaceType } from "../../base";
 
 export const isChainIdSupported = (chainNamespace: ChainNamespaceType, chainID: number, loginSettings: EngineTypes.ConnectParams | undefined) => {
-  const supportedNamespaces = { ...(loginSettings?.requiredNamespaces || {}), ...(loginSettings?.optionalNamespaces || {}) };
+  const supportedNamespaces = { ...loginSettings?.requiredNamespaces, ...loginSettings?.optionalNamespaces };
   const wcChainNamespace = `${chainNamespace}:${chainID}`;
 
   if (!supportedNamespaces[chainNamespace]?.chains || supportedNamespaces[chainNamespace]?.chains?.length === 0) {

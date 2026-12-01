@@ -1,3 +1,4 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { AuthConnectionConfigItem, BUILD_ENV, serializeError } from "@web3auth/auth";
 import {
   ANALYTICS_EVENTS,
@@ -47,7 +48,6 @@ import {
   withAbort,
 } from "@web3auth/no-modal";
 import { AccountLinkingError, formatAccountLinkingErrorMessage } from "@web3auth/no-modal/account-linking";
-import deepmerge from "deepmerge";
 
 import { defaultConnectorsModalConfig } from "./config";
 import { type ConnectorsModalConfig, type IWeb3AuthModal, type ModalConfig } from "./interface";
@@ -63,6 +63,9 @@ import {
   LoginModal,
   type UIConfig,
 } from "./ui";
+
+const deepmerge = createDeepmerge();
+const deepmergeReplaceArrays = createDeepmerge({ mergeArray: () => (_target, source) => source });
 
 export interface Web3AuthOptions extends IWeb3AuthCoreOptions {
   /**
@@ -455,9 +458,7 @@ export class Web3Auth extends Web3AuthNoModal implements IWeb3AuthModal {
     this.options.uiConfig = deepmerge(cloneDeep(projectConfig.whitelabel || {}), this.options.uiConfig || {});
     if (!this.options.uiConfig.defaultLanguage) this.options.uiConfig.defaultLanguage = getUserLanguage(this.options.uiConfig.defaultLanguage);
     if (!this.options.uiConfig.mode) this.options.uiConfig.mode = "light";
-    this.options.uiConfig = deepmerge(projectConfig.loginModal || {}, this.options.uiConfig, {
-      arrayMerge: (_, sourceArray) => sourceArray,
-    });
+    this.options.uiConfig = deepmergeReplaceArrays(projectConfig.loginModal || {}, this.options.uiConfig);
 
     // merge login methods order from project config and user config, with user config taking precedence
     const defaultAuthConnections = (projectConfig.embeddedWalletAuth || []).filter((x) => x.isDefault).map((x) => x.authConnection);
@@ -683,7 +684,7 @@ export class Web3Auth extends Web3AuthNoModal implements IWeb3AuthModal {
 
       this.modalConfig.connectors![connectorName] = {
         ...defaultConnectorConfig,
-        ...(this.modalConfig?.connectors?.[connectorName] || {}),
+        ...this.modalConfig?.connectors?.[connectorName],
       };
 
       // check if connector is configured/added by user and exist in connectors map.

@@ -1,6 +1,6 @@
+import createDeepmerge from "@fastify/deepmerge";
 import { AUTH_CONNECTION, AUTH_CONNECTION_TYPE } from "@web3auth/auth";
 import { cloneDeep, CONNECTOR_NAMES, log, WALLET_CONNECTOR_TYPE, WALLET_CONNECTORS, WIDGET_TYPE } from "@web3auth/no-modal";
-import deepmerge from "deepmerge";
 import {
   createContext,
   type Dispatch,
@@ -24,6 +24,8 @@ import {
   StateEmitterEvents,
 } from "../interfaces";
 import { useWidget } from "./WidgetContext";
+
+const deepmergeReplaceArrays = createDeepmerge({ mergeArray: () => (_target, source) => source });
 
 type StateListener = {
   on: <K extends keyof StateEmitterEvents>(event: K, listener: StateEmitterEvents[K]) => void;
@@ -97,7 +99,7 @@ export const ModalStateProvider: FC<ModalStateProviderProps> = ({ children, stat
     stateListener.on("STATE_UPDATED", (newModalState: Partial<ModalState>) => {
       log.debug("state updated", newModalState);
       setModalState((prevState) => {
-        const mergedState = cloneDeep(deepmerge(prevState, newModalState, { arrayMerge: (_prevState, newState) => newState }));
+        const mergedState = cloneDeep(deepmergeReplaceArrays(prevState, newModalState) as ModalState);
         return mergedState;
       });
     });

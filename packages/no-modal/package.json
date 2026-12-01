@@ -170,6 +170,7 @@
     "pre-commit": "lint-staged --cwd ."
   },
   "dependencies": {
+    "@fastify/deepmerge": "^3.2.4",
     "@metamask/connect-evm": "^2.1.1",
     "@metamask/connect-multichain": "^1.2.0",
     "@metamask/connect-solana": "^2.1.1",
@@ -195,7 +196,6 @@
     "@web3auth/auth": "^12.0.0",
     "@web3auth/ws-embed": "^7.1.1",
     "bignumber.js": "^11.1.5",
-    "deepmerge": "^4.3.1",
     "ethers": "^6.17.0",
     "jwt-decode": "^4.0.0",
     "loglevel": "^1.9.2",
