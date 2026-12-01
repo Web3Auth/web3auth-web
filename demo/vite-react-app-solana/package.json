@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@toruslabs/oxlint-config-react": "^1.0.0",
-    "@toruslabs/torus-scripts": "^9.0.1",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@types/node": "^22.10.1",
     "@vitejs/plugin-react": "^5.2.0",
     "buffer": "^6.0.3",

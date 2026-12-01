@@ -28,7 +28,7 @@
     "buffer": "^6.0.3",
     "process": "^0.11.10",
     "@toruslabs/oxlint-config-react": "^1.0.0",
-    "@toruslabs/torus-scripts": "^9.0.1",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",
     "vite-plus": "1.8.0"
