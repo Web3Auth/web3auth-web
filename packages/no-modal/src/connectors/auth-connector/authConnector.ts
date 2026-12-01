@@ -1,4 +1,4 @@
-import { ChainNamespaceType, getCaipChainId } from "@toruslabs/base-controllers";
+import { ChainNamespaceType, getCaipChainId, type ProviderConfig } from "@toruslabs/base-controllers";
 import { CITADEL_SERVER_MAP } from "@toruslabs/constants";
 import { get, put } from "@toruslabs/http-helpers";
 import { SecurePubSub } from "@toruslabs/secure-pub-sub";
@@ -21,7 +21,7 @@ import {
   UX_MODE,
   version,
 } from "@web3auth/auth";
-import { type default as WsEmbed, WS_EMBED_LOGIN_MODE, type WsEmbedParams } from "@web3auth/ws-embed";
+import { type default as WsEmbed, WS_EMBED_LOGIN_MODE } from "@web3auth/ws-embed";
 import deepmerge from "deepmerge";
 
 import {
@@ -205,7 +205,7 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
             .init({
               ...this.wsSettings,
               loginMode: WS_EMBED_LOGIN_MODE.PLUGIN,
-              chains: wsSupportedChains as WsEmbedParams["chains"],
+              chains: wsSupportedChains as ProviderConfig[],
               chainId,
               buildEnv: this.authOptions.buildEnv,
               whiteLabel: {
