@@ -1,4 +1,4 @@
-import { Config, CreateConfigParameters, hydrate } from "@wagmi/core";
+import { Config, hydrate } from "@wagmi/core";
 import { configKey, createConfig as createWagmiConfig, useConfig as useWagmiConfig, useConnectionEffect, useReconnect } from "@wagmi/vue";
 import { randomId } from "@web3auth/auth";
 import { CHAIN_NAMESPACES, type CustomChainConfig, IProvider, log, WalletInitializationError } from "@web3auth/no-modal";
@@ -134,59 +134,56 @@ export const WagmiProvider = defineComponent({
     };
 
     const defineWagmiConfig = () => {
-      const configParams: CreateConfigParameters = {
-        ssr: true,
-        ...config,
-        chains: undefined as unknown as CreateConfigParameters["chains"],
-        connectors: [],
-        transports: {},
-        multiInjectedProviderDiscovery: false,
-        client: undefined,
-      };
+      const eip155Chains = web3Auth.value?.coreOptions?.chains?.filter((chain) => chain.chainNamespace === CHAIN_NAMESPACES.EIP155) ?? [];
+      if (eip155Chains.length === 0) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
 
+      const defaultChainId = web3Auth.value?.currentChain?.chainId;
       const wagmiChains: Chain[] = [];
-      if (isInitialized.value && web3Auth?.value?.coreOptions?.chains) {
-        const defaultChainId = web3Auth.value.currentChain?.chainId;
-        const chains = web3Auth.value.coreOptions.chains.filter((chain) => chain.chainNamespace === CHAIN_NAMESPACES.EIP155);
-        if (chains.length === 0) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
-
-        chains.forEach((chain) => {
-          const wagmiChain = defineChain({
-            id: Number.parseInt(chain.chainId, 16), // id in number form
-            name: chain.displayName,
-            rpcUrls: {
-              default: {
-                http: [chain.rpcTarget],
-                webSocket: [chain.wsTarget!],
-              },
+      const transports: Record<number, ReturnType<typeof getTransport>> = {};
+      for (const chain of eip155Chains) {
+        const wagmiChain = defineChain({
+          id: Number.parseInt(chain.chainId, 16), // id in number form
+          name: chain.displayName,
+          rpcUrls: {
+            default: {
+              http: [chain.rpcTarget],
+              webSocket: [chain.wsTarget!],
             },
-            blockExplorers: chain.blockExplorerUrl
-              ? {
-                  default: {
-                    name: "explorer", // TODO: correct name if chain config has it
-                    url: chain.blockExplorerUrl,
-                  },
-                }
-              : undefined,
-            nativeCurrency: {
-              name: chain.tickerName,
-              symbol: chain.ticker,
-              decimals: chain.decimals || 18,
-            },
-          });
-
-          if (defaultChainId === chain.chainId) {
-            wagmiChains.unshift(wagmiChain);
-          } else {
-            wagmiChains.push(wagmiChain);
-          }
-          configParams.transports![wagmiChain.id] = getTransport(chain);
+          },
+          blockExplorers: chain.blockExplorerUrl
+            ? {
+                default: {
+                  name: "explorer", // TODO: correct name if chain config has it
+                  url: chain.blockExplorerUrl,
+                },
+              }
+            : undefined,
+          nativeCurrency: {
+            name: chain.tickerName,
+            symbol: chain.ticker,
+            decimals: chain.decimals || 18,
+          },
         });
 
-        configParams.chains = [wagmiChains[0]!, ...wagmiChains.slice(1)];
+        if (defaultChainId === chain.chainId) {
+          wagmiChains.unshift(wagmiChain);
+        } else {
+          wagmiChains.push(wagmiChain);
+        }
+        transports[wagmiChain.id] = getTransport(chain);
       }
 
-      return createWagmiConfig(configParams);
+      const [firstChain, ...restChains] = wagmiChains;
+      if (firstChain === undefined) throw WalletInitializationError.invalidParams("No valid chains found in web3auth config for wagmi.");
+
+      return createWagmiConfig({
+        ssr: true,
+        ...config,
+        chains: [firstChain, ...restChains],
+        connectors: [],
+        transports,
+        multiInjectedProviderDiscovery: false,
+      });
     };
 
     const hydrateWagmiConfig = () => {
