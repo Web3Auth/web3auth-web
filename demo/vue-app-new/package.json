@@ -31,13 +31,16 @@
     "petite-vue-i18n": "^11.4.14",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "vue": "^3.5.35"
+    "vue": "^3.5.46"
   },
   "overrides": {
+    "@metamask/utils": {
+      "uuid": "^11.1.1"
+    },
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "use-sync-external-store": "^1.4.0",
-    "vue": "^3.5.35"
+    "vue": "^3.5.46"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
