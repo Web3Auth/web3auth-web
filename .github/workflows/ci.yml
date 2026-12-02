@@ -67,10 +67,11 @@ jobs:
         run: npm pack --workspaces --dry-run --json
 
   release-notes:
-    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') && !startsWith(github.head_ref, 'dependabot/')
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      # contents: write pushes the automatic changeset created below.
+      contents: write
     steps:
       - name: Check out Git repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,9 +93,73 @@ jobs:
       - name: Check release notes
         env:
           BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --no-tags origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          # Dependabot subjects only; --no-merges skips GitHub's pull/N/merge test commits.
+          subjects="$(git log "origin/${BASE_REF}..HEAD" --no-merges --format='%an %s' | sed -n 's/^dependabot\[bot\] //p')"
+
+          # devDependency-only bumps (chore(deps-dev):) never release.
+          if [[ "${HEAD_REF}" == dependabot/* ]] && [[ -n "${subjects}" ]] && ! grep -qv '^chore(deps-dev):' <<<"${subjects}"; then
+            exit 0
+          fi
+
+          if npm exec --no -- changeset status --since="origin/${BASE_REF}"; then
+            exit 0
+          fi
+
+          # Production bumps (chore(deps):) release as a patch, so add the changeset
+          # Dependabot cannot write. Contents-API commits are GitHub-signed and
+          # fast-forward only, so branch protection still holds.
+          if [[ "${HEAD_REF}" != dependabot/npm_and_yarn/* ]] || [[ -z "${subjects}" ]] || grep -qv '^chore(deps):' <<<"${subjects}"; then
+            echo "::error::Missing changeset. Run 'npm exec -- changeset' to add one."
+            exit 1
+          fi
+
+          changeset_path=".changeset/dependabot-${PR_NUMBER}.md"
+          deps="$(git log "origin/${BASE_REF}..HEAD" --no-merges --author='dependabot\[bot\]' --format=%B | sed -n 's/^- dependency-name: //p' | tr -d "\"'" | sort -u)"
+          releases="$(DEPS="${deps}" node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const deps = new Set(process.env.DEPS.split("\n").filter(Boolean));
+            const root = require("./package.json");
+            const config = require("./.changeset/config.json");
+            const versionPrivate = config.private_packages?.version !== false;
+            const patterns = Array.isArray(root.workspaces) ? root.workspaces : (root.workspaces?.packages ?? []);
+            for (const dir of patterns.flatMap((p) => fs.globSync(p))) {
+              const file = path.join(dir, "package.json");
+              if (!fs.existsSync(file)) continue;
+              const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+              if (pkg.private && !versionPrivate) continue;
+              const prod = { ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies };
+              if (Object.keys(prod).some((name) => deps.has(name))) console.log(`"${pkg.name}": patch`);
+            }
+          ')"
+          if [[ -z "${releases}" ]]; then
+            echo "::error::No workspace ships these dependencies (${deps//$'\n'/, }). Add a changeset by hand."
+            exit 1
+          fi
+          printf -- '---\n%s\n---\n\n%s (#%s)\n' "${releases}" "${PR_TITLE}" "${PR_NUMBER}" > "${changeset_path}"
+          # changeset status --since only counts changesets that appear in
+          # "git diff <diverged-commit>", which ignores untracked files.
+          git add "${changeset_path}"
           npm exec --no -- changeset status --since="origin/${BASE_REF}"
+
+          encoded_path="${changeset_path//\//%2F}"
+          put_args=(
+            -f message="chore: add patch changeset for Dependabot PR #${PR_NUMBER}"
+            -f content="$(base64 -w0 "${changeset_path}")"
+            -f branch="${HEAD_REF}"
+          )
+          # The file already exists when a run is re-executed.
+          if file_sha="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${encoded_path}" --method GET -f ref="${HEAD_REF}" --jq '.sha' 2>/dev/null)"; then
+            put_args+=(-f sha="${file_sha}")
+          fi
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${encoded_path}" "${put_args[@]}"
+          echo "Created ${changeset_path} on ${HEAD_REF}"
 
   deploy:
     needs: validate
