@@ -27,14 +27,13 @@
     "@segment/analytics-node": "^3.1.0",
     "@solana/keys": "^6.10.0",
     "@solana/signers": "^6.10.0",
-    "@toruslabs/constants": "^16.1.1",
-    "@toruslabs/fetch-node-details": "^16.1.1",
-    "@toruslabs/http-helpers": "^9.0.0",
-    "@toruslabs/metadata-helpers": "^8.2.0",
-    "@toruslabs/torus.js": "^17.2.3",
-    "@web3auth/auth": "^11.8.1",
-    "@web3auth/no-modal": "^11.2.0",
-    "viem": "^2.52.2"
+    "@toruslabs/constants": "^17.0.0",
+    "@toruslabs/fetch-node-details": "^17.0.0",
+    "@toruslabs/metadata-helpers": "^9.0.0",
+    "@toruslabs/torus.js": "^18.0.0",
+    "@web3auth/auth": "^12.0.0",
+    "@web3auth/no-modal": "^11.4.3",
+    "viem": "^2.58.8"
   },
   "keywords": [
     "web3auth",
