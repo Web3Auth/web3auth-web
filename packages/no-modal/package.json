@@ -176,7 +176,7 @@
     "@metamask/connect-solana": "^2.1.1",
     "@segment/analytics-next": "^1.84.4",
     "@solana/client": "^1.7.0",
-    "@solana/kit": "^6.10.0 || ^8.6.0",
+    "@solana/kit": "^6.10.0 || ^7.0.0 || ^8.6.0",
     "@solana/wallet-standard-features": "^1.5.0",
     "@toruslabs/base-controllers": "^11.0.1",
     "@toruslabs/constants": "^17.0.0",
