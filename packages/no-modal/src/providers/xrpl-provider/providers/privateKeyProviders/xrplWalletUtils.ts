@@ -14,7 +14,7 @@ const isSubmittableTransaction = (transaction: Transaction): transaction is Subm
 };
 
 const deriveKeypair = (web3authKey: string): { publicKey: string; privateKey: string } => {
-  const seed = generateSeed({ entropy: hexToBytes(web3authKey.padStart(64, "0")), algorithm: "ecdsa-secp256k1" });
+  const seed = generateSeed({ entropy: hexToBytes(web3authKey.padStart(64, "0")).slice(0, 16), algorithm: "ecdsa-secp256k1" });
   const wallet = Wallet.fromSecret(seed, { algorithm: ECDSA.secp256k1 }); // web3auth network currently only supports the secp256k1 key
   return { privateKey: wallet.privateKey, publicKey: wallet.publicKey };
 };

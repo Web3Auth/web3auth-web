@@ -1,4 +1,3 @@
-import { randomId } from "@toruslabs/base-controllers";
 import {
   createScaffoldMiddlewareV2,
   JRPCEngineV2,
@@ -33,14 +32,6 @@ export interface IXrplProviderHandlers {
   signMessage: (req: JRPCRequest<{ message: string }>) => Promise<{ signature: string }>;
 }
 
-/** Normalizes request.id for XRPL servers that don't support large IDs from fetch middleware. */
-function createRequestIdNormalizerMiddleware(): MiddlewareConstraint {
-  return ({ request, next }: MiddlewareParams<JRPCRequest<unknown>>) => {
-    (request as { id?: string }).id = randomId();
-    return next(request);
-  };
-}
-
 export function createXRPLMiddleware(providerHandlers: IXrplProviderHandlers): MiddlewareConstraint {
   const { getAccounts, submitTransaction, signTransaction, signMessage, getKeyPair, getPublicKey } = providerHandlers;
 
@@ -67,7 +58,7 @@ export function createXRPLMiddleware(providerHandlers: IXrplProviderHandlers): M
   });
 
   const engine = JRPCEngineV2.create({
-    middleware: [createRequestIdNormalizerMiddleware(), scaffold],
+    middleware: [scaffold],
   });
   return engine.asMiddleware();
 }
