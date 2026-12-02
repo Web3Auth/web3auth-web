@@ -38,8 +38,8 @@ Hop on to the [Web3Auth Dashboard](https://dashboard.web3auth.io/) and create a 
 ### Initialize Web3Auth
 
 ```js
-import { Web3Auth } from "@web3auth/node-sdk";
 import { CHAIN_NAMESPACES } from "@web3auth/no-modal";
+import { Web3Auth } from "@web3auth/node-sdk";
 
 const web3auth = new Web3Auth({
   clientId: "", // Get your Client ID from Web3Auth Dashboard
@@ -80,11 +80,11 @@ const result = await web3auth.connect({
 
 `connect()` returns a discriminated union based on `chainNamespace`:
 
-| `chainNamespace` | `signer` type | Description |
-|---|---|---|
-| `eip155` | `WalletClient` (viem) | EVM-compatible chains |
-| `solana` | `TransactionSigner` (@solana/signers) | Solana chains |
-| `other` | `null` | Other chain namespaces |
+| `chainNamespace` | `signer` type                         | Description            |
+| ---------------- | ------------------------------------- | ---------------------- |
+| `eip155`         | `WalletClient` (viem)                 | EVM-compatible chains  |
+| `solana`         | `TransactionSigner` (@solana/signers) | Solana chains          |
+| `other`          | `null`                                | Other chain namespaces |
 
 ```ts
 if (result.chainNamespace === CHAIN_NAMESPACES.EIP155) {
@@ -125,7 +125,7 @@ const provider = await web3auth.connect({
 const web3auth = new Web3Auth({
   clientId: "...",
   web3AuthNetwork: "sapphire_mainnet",
-  chains: [{ chainNamespace: CHAIN_NAMESPACES.EIP155, chainId: "0x1", rpcTarget: "...", /* ... */ }],
+  chains: [{ chainNamespace: CHAIN_NAMESPACES.EIP155, chainId: "0x1", rpcTarget: "..." /* ... */ }],
 });
 await web3auth.init();
 
