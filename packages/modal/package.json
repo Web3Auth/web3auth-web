@@ -226,7 +226,7 @@
     "@base-org/account": "^2.6.0",
     "@coinbase/wallet-sdk": "^4.4.0",
     "@solana/client": "^1.7.0",
-    "@solana/kit": ">=6.10.0",
+    "@solana/kit": "^6.10.0 || ^8.6.0",
     "@solana/react-hooks": "^1.4.1",
     "react": ">=18",
     "react-dom": ">=18",
