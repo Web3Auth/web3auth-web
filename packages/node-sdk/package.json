@@ -2,6 +2,15 @@
   "name": "@web3auth/node-sdk",
   "version": "6.0.0",
   "description": "Node SDK for Web3Auth",
+  "homepage": "https://github.com/Web3Auth/web3auth-web/tree/master/packages/node-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Web3Auth/web3auth-web/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Web3Auth/web3auth-web.git",
+    "directory": "packages/node-sdk"
+  },
   "files": [
     "dist"
   ],

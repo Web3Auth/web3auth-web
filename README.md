@@ -29,6 +29,10 @@ Checkout the official [Web3Auth Documentation](https://web3auth.io/docs) and [SD
 
 [Web3Auth Plug and Play Modal SDK `@web3auth/modal`](https://web3auth.io/docs/sdk/web/web3auth/) provides a simple and easy to use SDK that will give you a simple modular way of implementing Web3Auth directly within your application. You can use the pre-configured Web3Auth Modal UI and whitelabel it according to your needs.
 
+## Web3Auth Node SDK
+
+The [`@web3auth/node-sdk`](./packages/node-sdk) package provides Web3Auth authentication and wallet access for Node.js backend applications.
+
 ## ⚡ Quick Start
 
 ### Installation
