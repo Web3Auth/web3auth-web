@@ -24,7 +24,7 @@ export class SegmentAnalytics {
       return;
     }
     if (this.segment) {
-      throw new Error("Analytics already initialized");
+      return;
     }
 
     this.segment = new AnalyticsNode({ writeKey: SEGMENT_WRITE_KEY });

@@ -1,6 +1,5 @@
 import { createKeyPairFromBytes } from "@solana/keys";
 import { createSignerFromKeyPair } from "@solana/signers";
-import { LEGACY_NETWORKS_ROUTE_MAP, TORUS_LEGACY_NETWORK_TYPE, TORUS_SAPPHIRE_NETWORK_TYPE } from "@toruslabs/constants";
 import { NodeDetailManager } from "@toruslabs/fetch-node-details";
 import { base64ToBytes, keccak256 } from "@toruslabs/metadata-helpers";
 import { Torus, VerifierParams } from "@toruslabs/torus.js";
@@ -50,13 +49,11 @@ export class Web3Auth implements IWeb3Auth {
   private projectConfig: ProjectConfig | null = null;
 
   constructor(options: Web3AuthOptions) {
-    this.validateConstructorOptions(options);
     const network = options.web3AuthNetwork || WEB3AUTH_NETWORK.SAPPHIRE_MAINNET;
     this._options = {
       ...options,
       web3AuthNetwork: network,
       authBuildEnv: options.authBuildEnv || BUILD_ENV.PRODUCTION,
-      useDKG: options.useDKG !== undefined ? options.useDKG : this.getUseDKGDefaultValue(network),
       checkCommitment: typeof options.checkCommitment === "boolean" ? options.checkCommitment : true,
     };
     this.analytics = new SegmentAnalytics();
@@ -84,7 +81,7 @@ export class Web3Auth implements IWeb3Auth {
 
     const startTime = Date.now();
     this.analytics.init();
-    this.analytics.identify(this.options.clientId, {
+    void this.analytics.identify(this.options.clientId, {
       web3auth_client_id: this.options.clientId,
       web3auth_network: this.options.web3AuthNetwork,
     });
@@ -124,7 +121,7 @@ export class Web3Auth implements IWeb3Auth {
 
     this.nodeDetailManager = new NodeDetailManager({ network, enableLogging: this.options.enableLogging || false });
 
-    this.analytics.track(ANALYTICS_EVENTS.SDK_INITIALIZATION_COMPLETED, {
+    void this.analytics.track(ANALYTICS_EVENTS.SDK_INITIALIZATION_COMPLETED, {
       ...this.getInitializationTrackData(),
       duration: Date.now() - startTime,
     });
@@ -147,7 +144,7 @@ export class Web3Auth implements IWeb3Auth {
 
     try {
       // track connection started event
-      this.analytics.track(ANALYTICS_EVENTS.CONNECTION_STARTED, eventData);
+      void this.analytics.track(ANALYTICS_EVENTS.CONNECTION_STARTED, eventData);
 
       // get torus key
       const retrieveSharesResponse = await this.getTorusKey(loginParams);
@@ -167,7 +164,7 @@ export class Web3Auth implements IWeb3Auth {
       }
 
       const wallet = await this.getWallet(finalPrivKey);
-      this.analytics.track(ANALYTICS_EVENTS.CONNECTION_COMPLETED, {
+      void this.analytics.track(ANALYTICS_EVENTS.CONNECTION_COMPLETED, {
         ...eventData,
         ...this.getInitializationTrackData(),
         duration: Date.now() - startTime,
@@ -175,29 +172,13 @@ export class Web3Auth implements IWeb3Auth {
       return wallet;
     } catch (err) {
       const error = await serializeError(err);
-      this.analytics.track(ANALYTICS_EVENTS.CONNECTION_FAILED, {
+      void this.analytics.track(ANALYTICS_EVENTS.CONNECTION_FAILED, {
         ...eventData,
         ...getErrorAnalyticsProperties(err),
         duration: Date.now() - startTime,
       });
       log.error("Failed to connect", error);
       throw error;
-    }
-  }
-
-  private getUseDKGDefaultValue(network: TORUS_LEGACY_NETWORK_TYPE | TORUS_SAPPHIRE_NETWORK_TYPE): boolean {
-    // only dkg flow is supported for legacy networks
-    if (LEGACY_NETWORKS_ROUTE_MAP[network as TORUS_LEGACY_NETWORK_TYPE]) {
-      return true;
-    }
-    // for rest networks both flows are supported, but default is non dkg.
-    return false;
-  }
-
-  private validateConstructorOptions(options: Web3AuthOptions): void {
-    // non dkg flow is not supported in legacy networks
-    if (options.useDKG === false && LEGACY_NETWORKS_ROUTE_MAP[options.web3AuthNetwork as TORUS_LEGACY_NETWORK_TYPE]) {
-      throw WalletInitializationError.invalidParams("useDKG cannot be false for legacy networks");
     }
   }
 
@@ -267,7 +248,6 @@ export class Web3Auth implements IWeb3Auth {
       verifierParams,
       idToken: aggregateIdToken || finalIdToken,
       nodePubkeys: torusNodePub,
-      useDkg: this.options.useDKG,
       checkCommitment: this.options.checkCommitment,
     });
   }
@@ -315,7 +295,7 @@ export class Web3Auth implements IWeb3Auth {
         payload,
         AUTH_CONNECTION.CUSTOM,
         userIdField || oAuthProviderConfigUserIdField,
-        isUserIdCaseSensitive || oAuthProviderConfigIsUserIdCaseSensitive
+        isUserIdCaseSensitive ?? oAuthProviderConfigIsUserIdCaseSensitive
       );
     }
     throw WalletLoginError.fromCode(5000, "userId or idToken is required");
@@ -365,7 +345,6 @@ export class Web3Auth implements IWeb3Auth {
         logging_enabled: this.options.enableLogging,
         auth_build_env: this.options.authBuildEnv,
         sfa_key_enabled: !this.options.usePnPKey,
-        use_dkg: this.options.useDKG,
         check_commitment: this.options.checkCommitment,
       };
     } catch (error) {

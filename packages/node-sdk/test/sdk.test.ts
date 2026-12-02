@@ -1,10 +1,20 @@
 import type { TransactionSigner } from "@solana/signers";
+import { AUTH_CONNECTION, type AuthConnectionConfigItem, getUserId } from "@web3auth/auth";
 import { CHAIN_NAMESPACES, type CustomChainConfig } from "@web3auth/no-modal";
 import type { WalletClient } from "viem";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Web3Auth } from "../src";
+import { SegmentAnalytics } from "../src/analytics";
 import { generateIdToken, hasJwtPrivateKey } from "./helpers";
+
+vi.mock("@web3auth/auth", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@web3auth/auth")>();
+  return {
+    ...original,
+    getUserId: vi.fn<typeof original.getUserId>(original.getUserId),
+  };
+});
 
 const TORUS_TEST_EMAIL = "hello@tor.us";
 const TORUS_TEST_VERIFIER = "torus-test-health";
@@ -176,6 +186,54 @@ describe("web3auth backend - error cases", function () {
     expect(result.chainNamespace).toBe(CHAIN_NAMESPACES.OTHER);
     expect(result.signer).toBeNull();
     expect(result.provider).not.toBeNull();
+  });
+});
+
+describe("web3auth backend - regression cases", function () {
+  it("should preserve an explicit false user ID case-sensitivity option", async function () {
+    const web3auth = new Web3Auth({
+      clientId: CLIENT_ID,
+      web3AuthNetwork: "mainnet",
+      chains: [EIP155_CHAIN],
+    });
+    const providerConfig = {
+      authConnection: AUTH_CONNECTION.CUSTOM,
+      authConnectionId: TORUS_TEST_VERIFIER,
+      jwtParameters: {
+        userIdField: "sub",
+        isUserIdCaseSensitive: true,
+      },
+    };
+    const getWeb3AuthUserId = (
+      web3auth as unknown as {
+        getUserId: (config: AuthConnectionConfigItem, params: Parameters<Web3Auth["connect"]>[0]) => string;
+      }
+    ).getUserId.bind(web3auth);
+
+    expect(
+      getWeb3AuthUserId(providerConfig as AuthConnectionConfigItem, {
+        authConnectionId: TORUS_TEST_VERIFIER,
+        idToken: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJVc2VyQEV4YW1wbGUuQ09NIn0.",
+        isUserIdCaseSensitive: false,
+      })
+    ).toBe("user@example.com");
+
+    expect(vi.mocked(getUserId)).toHaveBeenCalledWith(expect.anything(), AUTH_CONNECTION.CUSTOM, "sub", false);
+  });
+
+  it("should allow analytics initialization to be retried", () => {
+    const analytics = new SegmentAnalytics();
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+
+    try {
+      expect(() => {
+        analytics.init();
+        analytics.init();
+      }).not.toThrow();
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
   });
 });
 

@@ -39,7 +39,7 @@
     "@toruslabs/constants": "^17.0.0",
     "@toruslabs/fetch-node-details": "^17.0.0",
     "@toruslabs/metadata-helpers": "^9.0.0",
-    "@toruslabs/torus.js": "^18.0.0",
+    "@toruslabs/torus.js": "^19.0.0",
     "@web3auth/auth": "^12.0.0",
     "@web3auth/no-modal": "^11.4.3",
     "viem": "^2.58.8"
@@ -70,6 +70,9 @@
     "npm": ">=12"
   },
   "devDependencies": {
+    "@toruslabs/config": "^5.0.0",
+    "@toruslabs/oxlint-config-node": "^1.0.0",
+    "@toruslabs/torus-scripts": "^9.0.3",
     "@types/jsonwebtoken": "^9.0.10",
     "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.3",

@@ -98,6 +98,11 @@ if (result.chainNamespace === CHAIN_NAMESPACES.EIP155) {
 
 ## Migration from v4.x
 
+### Breaking changes in v7.0.0
+
+- **Node.js 24.22.0+ and npm 12+ are required.**
+- **The `useDKG` option was removed.** Torus.js 19 no longer accepts the DKG share-retrieval option.
+
 ### Breaking changes in v5.0.0
 
 - **`init()` no longer takes parameters.** Chain configuration is now passed via the `chains` option in the constructor. Remove the `provider` parameter from `init()`.
