@@ -70,13 +70,20 @@ jobs:
     if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
     runs-on: ubuntu-latest
     permissions:
-      # contents: write pushes the automatic changeset created below.
+      # contents: write pushes the automatic changeset created below. The write
+      # token reaches only the "Commit changeset" step, which runs no
+      # PR-supplied code; the steps that execute the PR's lockfile (npm ci,
+      # npm exec, node) carry no token.
       contents: write
     steps:
       - name: Check out Git repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Keep the write token out of .git/config, where PR-controlled install
+          # scripts could read it and push. The repository is public, so the
+          # git fetch below needs no credentials.
+          persist-credentials: false
 
       - name: Use Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -90,13 +97,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Untrusted step: it executes binaries from the PR's lockfile (npm exec,
+      # node), so it must not carry the job's write token. It only prepares
+      # the changeset and hands it to the token-holding step below.
       - name: Check release notes
+        id: changeset
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --no-tags origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           # Dependabot subjects only; --no-merges skips GitHub's pull/N/merge test commits.
@@ -148,10 +158,26 @@ jobs:
           git add "${changeset_path}"
           npm exec --no -- changeset status --since="origin/${BASE_REF}"
 
-          encoded_path="${changeset_path//\//%2F}"
+          {
+            echo "path=${changeset_path}"
+            echo "b64=$(base64 -w0 "${changeset_path}")"
+          } >> "${GITHUB_OUTPUT}"
+
+      # Trusted step: it holds the job's write token, so it must run nothing
+      # from node_modules — only gh, a GitHub-hosted binary, and shell.
+      - name: Commit changeset
+        if: steps.changeset.outputs.path != ''
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          CHANGESET_PATH: ${{ steps.changeset.outputs.path }}
+          CHANGESET_B64: ${{ steps.changeset.outputs.b64 }}
+        run: |
+          encoded_path="${CHANGESET_PATH//\//%2F}"
           put_args=(
             -f message="chore: add patch changeset for Dependabot PR #${PR_NUMBER}"
-            -f content="$(base64 -w0 "${changeset_path}")"
+            -f content="${CHANGESET_B64}"
             -f branch="${HEAD_REF}"
           )
           # The file already exists when a run is re-executed.
@@ -159,8 +185,7 @@ jobs:
             put_args+=(-f sha="${file_sha}")
           fi
           gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${encoded_path}" "${put_args[@]}"
-          echo "Created ${changeset_path} on ${HEAD_REF}"
-
+          echo "Created ${CHANGESET_PATH} on ${HEAD_REF}"
   deploy:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
