@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import dotenv from "dotenv";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 
 dotenv.config({ path: `.env.test` });
 

@@ -1,7 +1,7 @@
 import type { TransactionSigner } from "@solana/signers";
 import { CHAIN_NAMESPACES, type CustomChainConfig } from "@web3auth/no-modal";
 import type { WalletClient } from "viem";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { Web3Auth } from "../src";
 import { generateIdToken } from "./helpers";

@@ -2,16 +2,26 @@
   "name": "@web3auth/node-sdk",
   "version": "6.0.0",
   "description": "Node SDK for Web3Auth",
-  "main": "dist/lib.cjs/index.js",
-  "module": "dist/lib.esm/index.js",
-  "types": "dist/lib.cjs/types/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "main": "./dist/lib.cjs/index.js",
+  "module": "./dist/lib.esm/index.js",
+  "types": "./dist/lib.cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/lib.esm/index.js",
+      "require": "./dist/lib.cjs/index.js",
+      "types": "./dist/lib.cjs/index.d.ts"
+    }
+  },
   "scripts": {
-    "build": "torus-scripts build",
+    "build": "vp pack",
     "prepack": "npm run build",
-    "test": "cross-env NODE_ENV=test vitest run --config test/vitest.config.mts",
-    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test": "NODE_ENV=test vp test run --config test/vitest.config.mts",
     "pre-commit": "lint-staged --cwd .",
-    "lint": "torus-scripts lint src test"
+    "lint": "vp lint --fix"
   },
   "dependencies": {
     "@segment/analytics-node": "^3.1.0",
@@ -42,22 +52,19 @@
     "access": "public"
   },
   "lint-staged": {
-    "!(*d).ts": [
-      "eslint --cache --fix",
-      "prettier --write"
+    "*": [
+      "vp fmt",
+      "vp lint --fix"
     ]
   },
   "engines": {
-    "node": ">=22.x",
-    "npm": ">=10.x"
+    "node": ">=24.22.0",
+    "npm": ">=12"
   },
   "devDependencies": {
-    "@rollup/plugin-replace": "^6.0.3",
     "@types/jsonwebtoken": "^9.0.10",
-    "cross-env": "^10.1.0",
     "dotenv": "^17.4.2",
-    "husky": "^9.1.7",
     "jsonwebtoken": "^9.0.3",
-    "vitest": "^4.1.9"
+    "vite-plus": "1.8.0"
   }
 }

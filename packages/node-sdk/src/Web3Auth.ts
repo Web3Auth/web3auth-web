@@ -75,11 +75,12 @@ export class Web3Auth implements IWeb3Auth {
   }
 
   get currentChain(): CustomChainConfig {
-    return this.options.chains?.find((chain) => chain.chainId === this.currentChainId) || this.options.chains?.[0];
+    return (this.options.chains?.find((chain) => chain.chainId === this.currentChainId) || this.options.chains?.[0]) as CustomChainConfig;
   }
 
   async init(): Promise<void> {
-    const { web3AuthNetwork: network, clientId } = this.options;
+    const { clientId } = this.options;
+    const network = this.options.web3AuthNetwork || WEB3AUTH_NETWORK.SAPPHIRE_MAINNET;
 
     const startTime = Date.now();
     this.analytics.init();
@@ -101,7 +102,7 @@ export class Web3Auth implements IWeb3Auth {
       projectConfig = await fetchProjectConfig({
         clientId,
         web3AuthNetwork: network,
-        authBuildEnv: this.options.authBuildEnv,
+        authBuildEnv: this.options.authBuildEnv || BUILD_ENV.PRODUCTION,
       });
     } catch (e) {
       const error = await serializeError(e);
@@ -203,7 +204,7 @@ export class Web3Auth implements IWeb3Auth {
   private initChainsConfig() {
     // merge chains from project config with core options, core options chains will take precedence over project config chains
     const chainMap = new Map<string, CustomChainConfig>();
-    const allChains = [...(this.projectConfig.chains || []), ...(this._options.chains || [])];
+    const allChains = [...(this.projectConfig!.chains || []), ...(this._options.chains || [])];
     for (const chain of allChains) {
       const existingChain = chainMap.get(chain.chainId);
       if (!existingChain) chainMap.set(chain.chainId, chain);
@@ -257,9 +258,9 @@ export class Web3Auth implements IWeb3Auth {
       aggregateIdToken = keccak256(new TextEncoder().encode(finalIdToken), { prefixed: false });
     }
 
-    const { torusNodeEndpoints, torusIndexes, torusNodePub } = await this.nodeDetailManager.getNodeDetails({ verifier, verifierId: userId });
+    const { torusNodeEndpoints, torusIndexes, torusNodePub } = await this.nodeDetailManager!.getNodeDetails({ verifier, verifierId: userId });
 
-    return this.torusUtils.retrieveShares({
+    return this.torusUtils!.retrieveShares({
       endpoints: torusNodeEndpoints,
       indexes: torusIndexes,
       verifier,
@@ -274,7 +275,7 @@ export class Web3Auth implements IWeb3Auth {
   private getOAuthProviderConfig(loginParams: LoginParams) {
     const { authConnectionId, groupedAuthConnectionId } = loginParams;
     const authConnection = AUTH_CONNECTION.CUSTOM;
-    const providerConfig = this.projectConfig.embeddedWalletAuth.find((x) => {
+    const providerConfig = this.projectConfig!.embeddedWalletAuth?.find((x) => {
       if (groupedAuthConnectionId && authConnectionId) {
         return (
           x.authConnection === authConnection && x.groupedAuthConnectionId === groupedAuthConnectionId && x.authConnectionId === authConnectionId
@@ -306,7 +307,7 @@ export class Web3Auth implements IWeb3Auth {
     const { userId, idToken, isUserIdCaseSensitive, userIdField } = loginParams;
     if (userId) return userId;
     const { userIdField: oAuthProviderConfigUserIdField, isUserIdCaseSensitive: oAuthProviderConfigIsUserIdCaseSensitive } =
-      oAuthProviderConfig.jwtParameters;
+      oAuthProviderConfig.jwtParameters || {};
     if (idToken) {
       const { payload } = parseToken<Auth0UserInfo>(idToken) || {};
       if (!payload) throw WalletLoginError.fromCode(5000, "Invalid idToken");
@@ -323,9 +324,9 @@ export class Web3Auth implements IWeb3Auth {
   private async getWallet(privateKey: string): Promise<WalletResult> {
     const provider = new CommonPrivateKeyProvider({
       config: {
-        keyExportEnabled: this.projectConfig.enableKeyExport,
+        keyExportEnabled: this.projectConfig!.enableKeyExport,
         chain: this.currentChain,
-        chains: this.options.chains,
+        chains: this.options.chains!,
       },
     });
     await provider.setupProvider(privateKey);

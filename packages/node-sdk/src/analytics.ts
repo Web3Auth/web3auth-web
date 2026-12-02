@@ -11,13 +11,13 @@ export const SDK_TYPE = "node";
 export const SDK_VERSION = __WEB3AUTH_SDK_VERSION__;
 
 export class SegmentAnalytics {
-  private segment: AnalyticsNode;
+  private segment?: AnalyticsNode;
 
   private globalProperties: Record<string, unknown> = {};
 
   private enabled: boolean = true;
 
-  private userId: string | null = null;
+  private userId?: string;
 
   public init(): void {
     if (this.isSkipped()) {
@@ -57,7 +57,7 @@ export class SegmentAnalytics {
     if (!this.enabled) return;
     if (this.isSkipped()) return;
     try {
-      return this.getSegment().track({ userId: this.userId, event, properties: { ...properties, ...this.globalProperties } });
+      return this.getSegment().track({ userId: this.userId!, event, properties: { ...properties, ...this.globalProperties } });
     } catch (error) {
       log.error(`Failed to track event ${event}`, error);
     }
