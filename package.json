@@ -80,12 +80,13 @@
     "prepare": "husky",
     "release-packages": "changeset publish",
     "test": "vp run -r --fail-if-no-match test",
-    "typecheck": "tsc -p packages/no-modal --noEmit && tsc -p packages/modal --noEmit",
+    "typecheck": "tsc -p packages/no-modal --noEmit && tsc -p packages/modal --noEmit && tsc -p packages/node-sdk --noEmit",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
   },
   "workspaces": [
     "packages/no-modal",
-    "packages/modal"
+    "packages/modal",
+    "packages/node-sdk"
   ],
   "overrides": {
     "@metamask/utils": {
