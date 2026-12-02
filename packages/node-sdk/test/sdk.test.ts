@@ -4,7 +4,7 @@ import type { WalletClient } from "viem";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { Web3Auth } from "../src";
-import { generateIdToken } from "./helpers";
+import { generateIdToken, hasJwtPrivateKey } from "./helpers";
 
 const TORUS_TEST_EMAIL = "hello@tor.us";
 const TORUS_TEST_VERIFIER = "torus-test-health";
@@ -22,8 +22,9 @@ const EIP155_CHAIN: CustomChainConfig = {
 };
 
 const CLIENT_ID = "BJRZ6qdDTbj6Vd5YXvV994TYCqY42-PxldCetmvGTUdoq6pkCqdpuC1DIehz76zuYdaq1RJkXGHuDraHRhCQHvA";
+const describeWithJwt = hasJwtPrivateKey ? describe : describe.skip;
 
-describe("web3auth backend", function () {
+describeWithJwt("web3auth backend", function () {
   let web3auth: Web3Auth;
 
   beforeEach(async function () {
@@ -109,13 +110,13 @@ describe("web3auth backend - error cases", function () {
     await expect(
       web3auth.connect({
         authConnectionId: TORUS_TEST_VERIFIER,
-        idToken: generateIdToken(TORUS_TEST_EMAIL, "ES256"),
+        idToken: "unused-before-init",
         userId: TORUS_TEST_EMAIL,
       })
     ).rejects.toThrow("Please call init first");
   });
 
-  it("should throw if idToken is missing", async function () {
+  it.skipIf(!hasJwtPrivateKey)("should throw if idToken is missing", async function () {
     const web3auth = new Web3Auth({
       clientId: CLIENT_ID,
       web3AuthNetwork: "mainnet",
@@ -132,7 +133,7 @@ describe("web3auth backend - error cases", function () {
     ).rejects.toThrow("idToken and authConnectionId are required");
   });
 
-  it("should throw if authConnectionId is missing", async function () {
+  it.skipIf(!hasJwtPrivateKey)("should throw if authConnectionId is missing", async function () {
     const web3auth = new Web3Auth({
       clientId: CLIENT_ID,
       web3AuthNetwork: "mainnet",
@@ -149,7 +150,7 @@ describe("web3auth backend - error cases", function () {
     ).rejects.toThrow("idToken and authConnectionId are required");
   });
 
-  it("should return OTHER namespace with null signer", async function () {
+  it.skipIf(!hasJwtPrivateKey)("should return OTHER namespace with null signer", async function () {
     const otherChainConfig: CustomChainConfig = {
       chainNamespace: CHAIN_NAMESPACES.OTHER,
       displayName: "Other Chain",
@@ -178,7 +179,7 @@ describe("web3auth backend - error cases", function () {
   });
 });
 
-describe("web3auth backend - usePnPKey with URL-safe clientId", function () {
+describeWithJwt("web3auth backend - usePnPKey with URL-safe clientId", function () {
   it("should return a different address with usePnPKey enabled", async function () {
     const web3auth = new Web3Auth({
       clientId: CLIENT_ID,
@@ -203,7 +204,7 @@ describe("web3auth backend - usePnPKey with URL-safe clientId", function () {
   });
 });
 
-describe("web3auth backend - EIP155 signer chain metadata", function () {
+describeWithJwt("web3auth backend - EIP155 signer chain metadata", function () {
   it("should have chain config on the EIP155 signer", async function () {
     const web3auth = new Web3Auth({
       clientId: CLIENT_ID,
