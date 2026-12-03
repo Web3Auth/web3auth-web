@@ -1,6 +1,6 @@
 {
   "name": "@web3auth/modal",
-  "version": "11.5.0",
+  "version": "11.5.1",
   "gitHead": "6c62ee11818e12b77eca33a78ee896e46549ac16",
   "description": "Multi chain wallet aggregator for web3Auth",
   "keywords": [
@@ -181,7 +181,7 @@
     "@toruslabs/base-controllers": "^11.0.2",
     "@toruslabs/http-helpers": "^10.1.0",
     "@web3auth/auth": "^12.1.0",
-    "@web3auth/no-modal": "^11.5.0",
+    "@web3auth/no-modal": "^11.5.1",
     "@web3auth/ws-embed": "^7.2.1",
     "bowser": "^2.15.1",
     "classnames": "^2.5.1",
