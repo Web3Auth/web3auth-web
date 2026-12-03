@@ -1,5 +1,5 @@
 import createDeepmerge from "@fastify/deepmerge";
-import { AuthConnectionConfigItem, BUILD_ENV, serializeError } from "@web3auth/auth";
+import { type Auth0ClientOptions, AuthConnectionConfigItem, BUILD_ENV, type ExtraLoginOptions, serializeError } from "@web3auth/auth";
 import {
   ANALYTICS_EVENTS,
   ANALYTICS_SDK_TYPE,
@@ -66,6 +66,13 @@ import {
 
 const deepmerge = createDeepmerge();
 const deepmergeReplaceArrays = createDeepmerge({ mergeArray: () => (_target, source) => source });
+
+function toExtraLoginOptions(options?: Auth0ClientOptions): ExtraLoginOptions | undefined {
+  if (!options) return;
+  const rest = { ...options };
+  delete rest.flow_type;
+  return rest as ExtraLoginOptions;
+}
 
 export interface Web3AuthOptions extends IWeb3AuthCoreOptions {
   /**
@@ -617,7 +624,7 @@ export class Web3Auth extends Web3AuthNoModal implements IWeb3AuthModal {
           authConnection: authConnection as AUTH_CONNECTION_TYPE,
           authConnectionId: authConnectionId,
           groupedAuthConnectionId: groupedAuthConnectionId,
-          extraLoginOptions: authConnectionConfig.jwtParameters,
+          extraLoginOptions: toExtraLoginOptions(authConnectionConfig.jwtParameters),
           isDefault: true,
           showOnModal: true,
         };
@@ -660,10 +667,10 @@ export class Web3Auth extends Web3AuthNoModal implements IWeb3AuthModal {
           authConnectionId: configFromDashboard.authConnectionId,
           groupedAuthConnectionId: configFromDashboard.groupedAuthConnectionId,
           isDefault: configFromDashboard.isDefault || false,
-          extraLoginOptions: {
+          extraLoginOptions: toExtraLoginOptions({
             ...configFromDashboard.jwtParameters,
             ...userConfig.extraLoginOptions,
-          },
+          }),
         };
       }
     });
