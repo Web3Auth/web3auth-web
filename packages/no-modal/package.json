@@ -1,6 +1,6 @@
 {
   "name": "@web3auth/no-modal",
-  "version": "11.5.0",
+  "version": "11.5.1",
   "gitHead": "6c62ee11818e12b77eca33a78ee896e46549ac16",
   "description": "Multi chain wallet aggregator for web3Auth",
   "keywords": [

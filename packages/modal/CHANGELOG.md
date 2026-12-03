@@ -1,5 +1,13 @@
 # @web3auth/modal
 
+## 11.5.1
+
+### Patch Changes
+
+- 5f3cd66: Update React `useSolanaWallet` accounts when the Solana wallet emits a change event. The address stays empty until that event when the wallet loads accounts after the first render.
+- Updated dependencies [5f3cd66]
+  - @web3auth/no-modal@11.5.1
+
 ## 11.5.0
 
 ### Minor Changes
