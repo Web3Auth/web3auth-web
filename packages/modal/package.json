@@ -77,8 +77,6 @@
       ]
     }
   },
-  "unpkg": "./dist/lib.esm/index.js",
-  "jsdelivr": "./dist/lib.esm/index.js",
   "exports": {
     ".": {
       "import": "./dist/lib.esm/index.js",
