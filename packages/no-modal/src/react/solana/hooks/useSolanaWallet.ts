@@ -1,12 +1,19 @@
 import { createSolanaRpc, type Rpc, type SolanaRpcApi } from "@solana/kit";
 import type { Wallet } from "@wallet-standard/base";
+import { StandardEvents, type StandardEventsFeature } from "@wallet-standard/features";
 import { SOLANA_METHOD_TYPES } from "@web3auth/ws-embed";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { CHAIN_NAMESPACES } from "../../../base/chain/IChainInterface";
+import { CHAIN_NAMESPACES, type ChainNamespaceType } from "../../../base/chain/IChainInterface";
 import { WALLET_CONNECTORS } from "../../../base/wallet";
 import { useChain } from "../../hooks/useChain";
 import { useWeb3Auth } from "../../hooks/useWeb3Auth";
+
+const readSolanaAccounts = (wallet: Wallet | null, chainNamespace: ChainNamespaceType | null): string[] | null => {
+  if (chainNamespace !== CHAIN_NAMESPACES.SOLANA || !wallet) return null;
+  const addresses = wallet.accounts.map((account) => account.address);
+  return addresses.length > 0 ? addresses : null;
+};
 
 export type IUseSolanaWallet = {
   accounts: string[] | null;
@@ -35,11 +42,23 @@ export const useSolanaWallet = (): IUseSolanaWallet => {
     return connection?.solanaWallet ?? null;
   }, [connection]);
 
-  const accounts = useMemo((): string[] | null => {
-    if (chainNamespace !== CHAIN_NAMESPACES.SOLANA || !solanaWallet) return null;
-    const accts = solanaWallet.accounts.map((a) => a.address);
-    return accts.length > 0 ? accts : null;
-  }, [solanaWallet, chainNamespace]);
+  const [accountsRevision, setAccountsRevision] = useState(0);
+
+  useEffect(() => {
+    if (!solanaWallet) return undefined;
+
+    const events = (solanaWallet.features as Partial<StandardEventsFeature>)[StandardEvents];
+    if (!events) return undefined;
+
+    return events.on("change", () => {
+      setAccountsRevision((revision) => revision + 1);
+    });
+  }, [solanaWallet]);
+
+  const accounts = useMemo(() => {
+    void accountsRevision;
+    return readSolanaAccounts(solanaWallet, chainNamespace);
+  }, [solanaWallet, chainNamespace, accountsRevision]);
 
   const rpc = useMemo(() => {
     if (!web3Auth || !solanaWallet || chainNamespace !== CHAIN_NAMESPACES.SOLANA) return null;
