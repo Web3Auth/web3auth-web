@@ -66,21 +66,26 @@ jobs:
       - name: Pack dry run
         run: npm pack --workspaces --dry-run --json
 
+  # Untrusted job: it executes PR-supplied lockfile code (npm ci install
+  # scripts, npm exec, node) with only a read token. It never sees the write
+  # token, and because the token-holding job below runs on a fresh runner,
+  # GITHUB_PATH/GITHUB_ENV tampering here cannot capture it either.
   release-notes:
     if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
     runs-on: ubuntu-latest
     permissions:
-      # contents: write pushes the automatic changeset created below. The write
-      # token reaches only the "Commit changeset" step, which runs no
-      # PR-supplied code; the steps that execute the PR's lockfile (npm ci,
-      # npm exec, node) carry no token.
-      contents: write
+      contents: read
+    outputs:
+      # Boolean flag only. A hijacked dependency could forge "true", but the
+      # worst case is the commit job below PUTting attacker-controlled bytes
+      # to the attacker's own PR branch — which the PR author can already do.
+      created: ${{ steps.changeset.outputs.created }}
     steps:
       - name: Check out Git repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # Keep the write token out of .git/config, where PR-controlled install
+          # Keep the token out of .git/config, where PR-controlled install
           # scripts could read it and push. The repository is public, so the
           # git fetch below needs no credentials.
           persist-credentials: false
@@ -97,9 +102,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Untrusted step: it executes binaries from the PR's lockfile (npm exec,
-      # node), so it must not carry the job's write token. It only prepares
-      # the changeset and hands it to the token-holding step below.
       - name: Check release notes
         id: changeset
         env:
@@ -158,26 +160,49 @@ jobs:
           git add "${changeset_path}"
           npm exec --no -- changeset status --since="origin/${BASE_REF}"
 
-          {
-            echo "path=${changeset_path}"
-            echo "b64=$(base64 -w0 "${changeset_path}")"
-          } >> "${GITHUB_OUTPUT}"
+          echo "created=true" >> "${GITHUB_OUTPUT}"
 
-      # Trusted step: it holds the job's write token, so it must run nothing
-      # from node_modules — only gh, a GitHub-hosted binary, and shell.
+      - name: Upload changeset
+        if: steps.changeset.outputs.created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changeset
+          path: .changeset/dependabot-${{ github.event.pull_request.number }}.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # Trusted job: fresh runner, so PATH/ENV state from the untrusted job is
+  # gone. It holds the job's write token and runs no PR-supplied code —
+  # only GitHub-hosted actions, gh, and shell. The commit path is derived
+  # from PR context, not from the untrusted job's outputs.
+  release-notes-commit:
+    if: >-
+      github.event_name == 'pull_request' &&
+      !startsWith(github.head_ref, 'changeset-release/') &&
+      needs.release-notes.outputs.created == 'true'
+    needs: release-notes
+    runs-on: ubuntu-latest
+    permissions:
+      # contents: write pushes the automatic changeset created above.
+      contents: write
+    steps:
+      - name: Download changeset
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: changeset
+          path: changeset
+
       - name: Commit changeset
-        if: steps.changeset.outputs.path != ''
         env:
           HEAD_REF: ${{ github.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-          CHANGESET_PATH: ${{ steps.changeset.outputs.path }}
-          CHANGESET_B64: ${{ steps.changeset.outputs.b64 }}
         run: |
-          encoded_path="${CHANGESET_PATH//\//%2F}"
+          changeset_path=".changeset/dependabot-${PR_NUMBER}.md"
+          encoded_path="${changeset_path//\//%2F}"
           put_args=(
             -f message="chore: add patch changeset for Dependabot PR #${PR_NUMBER}"
-            -f content="${CHANGESET_B64}"
+            -f content="$(base64 -w0 changeset/*.md)"
             -f branch="${HEAD_REF}"
           )
           # The file already exists when a run is re-executed.
@@ -185,7 +210,7 @@ jobs:
             put_args+=(-f sha="${file_sha}")
           fi
           gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${encoded_path}" "${put_args[@]}"
-          echo "Created ${CHANGESET_PATH} on ${HEAD_REF}"
+          echo "Created ${changeset_path} on ${HEAD_REF}"
   deploy:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
