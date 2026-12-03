@@ -67,7 +67,7 @@ jobs:
 
       - name: Pack dry run
         run: npm pack --workspaces --dry-run --json
-        
+
       - name: Install vue demo
         if: matrix.node == '26'
         working-directory: demo/vue-app-new
