@@ -1,5 +1,5 @@
 import { SafeEventEmitter } from "@web3auth/auth";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   CHAIN_NAMESPACES,
@@ -19,9 +19,16 @@ import {
   WalletLoginError,
   WEB3AUTH_STATE_STORAGE_KEY,
 } from "../src/base";
+import { recordConnectionEvent } from "../src/base/connectionEvents";
 import { authConnector } from "../src/connectors/auth-connector";
 import { Web3AuthNoModal } from "../src/noModal";
 import { createChain, createMockStorage, createProjectConfig, MockConnector, MULTICHAIN_CONNECTOR_NAMESPACE } from "./helpers";
+
+vi.mock("../src/base/connectionEvents", () => ({
+  recordConnectionEvent: vi.fn<typeof recordConnectionEvent>(),
+}));
+
+const mockRecordConnectionEvent = vi.mocked(recordConnectionEvent);
 
 class TestWeb3AuthNoModal extends Web3AuthNoModal {
   public exposeInitChainsConfig(projectConfig: ReturnType<typeof createProjectConfig>) {
@@ -145,6 +152,10 @@ describe("authConnector", () => {
 });
 
 describe("Web3AuthNoModal", () => {
+  beforeEach(() => {
+    mockRecordConnectionEvent.mockReset();
+  });
+
   it("throws when clientId is missing", () => {
     expect(
       () =>
@@ -914,6 +925,93 @@ describe("Web3AuthNoModal", () => {
       ethereumProvider: commonJRPCProvider as never,
       solanaWallet: null,
     });
+  });
+
+  it("tracks a new connect-only connection", async () => {
+    mockRecordConnectionEvent.mockResolvedValueOnce();
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
+    const ethereumProvider = {
+      request: vi.fn().mockResolvedValue(["0x1234567890abcdef1234567890abcdef12345678"]),
+    };
+
+    emitMetaMaskConnected(sdk, ethereumProvider);
+
+    await vi.waitFor(() => {
+      expect(mockRecordConnectionEvent).toHaveBeenCalledWith("production", {
+        web3AuthClientId: "test-client-id",
+        connector: WALLET_CONNECTORS.METAMASK,
+        connectionMode: "connect_only",
+        publicAddress: "0x1234567890abcdef1234567890abcdef12345678",
+        web3AuthNetwork: "sapphire_devnet",
+        chainNamespace: "evm",
+      });
+    });
+  });
+
+  it("does not track connect-and-sign connections", async () => {
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
+    });
+
+    emitMetaMaskConnected(sdk, {
+      request: vi.fn().mockResolvedValue(["0x1234567890abcdef1234567890abcdef12345678"]),
+    });
+
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(mockRecordConnectionEvent).not.toHaveBeenCalled();
+  });
+
+  it("does not track restored connections", async () => {
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
+    const connector = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+    } as never);
+    (sdk as unknown as { connectors: MockConnector[] }).connectors = [connector];
+    sdk.exposeSubscribeToConnectorEvents(connector);
+    (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = {
+      updateProviderEngineProxy: vi.fn(),
+    };
+
+    connector.emit(CONNECTOR_EVENTS.CONNECTED, {
+      connectorName: WALLET_CONNECTORS.METAMASK,
+      ethereumProvider: {
+        request: vi.fn().mockResolvedValue(["0x1234567890abcdef1234567890abcdef12345678"]),
+      },
+      solanaWallet: null,
+      reconnected: true,
+    });
+
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(mockRecordConnectionEvent).not.toHaveBeenCalled();
+  });
+
+  it("logs and swallows connection tracking errors", async () => {
+    const trackingError = new Error("tracking failed");
+    mockRecordConnectionEvent.mockRejectedValueOnce(trackingError);
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
+    const erroredSpy = vi.fn();
+    sdk.on(CONNECTOR_EVENTS.ERRORED, erroredSpy);
+
+    emitMetaMaskConnected(sdk, {
+      request: vi.fn().mockResolvedValue(["0x1234567890abcdef1234567890abcdef12345678"]),
+    });
+
+    await vi.waitFor(() => {
+      expect(mockRecordConnectionEvent).toHaveBeenCalledOnce();
+    });
+    await Promise.resolve();
+    expect(sdk.status).toBe(CONNECTOR_STATUS.CONNECTED);
+    expect(erroredSpy).not.toHaveBeenCalled();
   });
 
   it("connectTo resolves in connect-and-sign mode after CONNECTED and AUTHORIZED", async () => {
