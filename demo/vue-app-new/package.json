@@ -26,11 +26,11 @@
     "@web3auth/no-modal": "file:../../packages/no-modal",
     "@web3auth/sign-in-with-web3": "^6.2.0",
     "@web3auth/ws-embed": "^7.1.1",
-    "viem": "^2.52.0",
     "ox": "^0.14.27",
     "petite-vue-i18n": "^11.4.14",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "viem": "^2.52.0",
     "vue": "^3.5.46"
   },
   "overrides": {
@@ -44,6 +44,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
+    "@toruslabs/config": "^5.0.0",
     "@toruslabs/oxlint-config-react": "^1.0.0",
     "@toruslabs/oxlint-config-vue": "^1.0.1",
     "@toruslabs/torus-scripts": "^9.0.3",
@@ -63,9 +64,7 @@
     "@esbuild/linux-x64": "0.28.0"
   },
   "lint-staged": {
-    "*": [
-      "vp fmt",
-      "vp lint --fix"
-    ]
+    "*": "vp fmt",
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}": "vp lint --fix"
   }
 }

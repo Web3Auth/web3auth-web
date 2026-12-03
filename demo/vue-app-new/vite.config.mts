@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
       dedupe: ["react", "react-dom", "viem", "ox", "abitype", "vue"],
     },
     build: {
-      sourcemap: true,
+      sourcemap: "hidden",
     },
     define: {
       global: "globalThis",

@@ -178,7 +178,6 @@ const getAuthConnectionIds = (authConnectionStr: string): { authConnectionId: st
 const loginMethodsConfig = computed(() => {
   const { authConnectionId: customEmailAuthConnectionId, groupedAuthConnectionId: customEmailGroupedAuthConnectionId } =
     getAuthConnectionIds("email");
-  const { authConnectionId: customSmsAuthConnectionId, groupedAuthConnectionId: customSmsGroupedAuthConnectionId } = getAuthConnectionIds("sms");
   const customConfig = {
     email_passwordless: {
       authConnectionId: customEmailAuthConnectionId,
@@ -273,8 +272,9 @@ watch(
   () => formData.connectors,
   async () => {
     let connectors: ConnectorFn[] = [];
-    for (let i = 0; i < formData.connectors.length; i += 1) {
-      connectors = connectors.concat(getExternalAdapterByName(formData.connectors[i]));
+    for (const name of formData.connectors) {
+      if (name === undefined) continue;
+      connectors = connectors.concat(getExternalAdapterByName(name));
     }
     externalConnectors.value = connectors;
   },
