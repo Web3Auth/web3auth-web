@@ -1,21 +1,15 @@
 {
+  "extends": "@toruslabs/config/tsconfig.base.json",
   "compilerOptions": {
     "target": "esnext",
     "module": "ESNext",
-    "strict": true,
     "jsx": "preserve",
-    "importHelpers": true,
     "moduleResolution": "bundler",
-    "experimentalDecorators": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "sourceMap": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
       "@/*": ["./src/*"]
     },
-    "lib": ["esnext", "dom", "dom.iterable", "scripthost"]
+    "noEmit": true
   },
   "include": ["src"],
   "exclude": ["node_modules"]

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "paths": {
       "@web3auth/modal": ["./packages/modal/src/index.ts"],
+      "@web3auth/node-sdk": ["./packages/node-sdk/src/index.ts"],
       "@web3auth/no-modal": ["./packages/no-modal/src/index.ts"],
       "@web3auth/no-modal/*": ["./packages/no-modal/src/*"]
     }

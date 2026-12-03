@@ -1,0 +1,8 @@
+{
+  "extends": "@toruslabs/config/tsconfig.node.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["src", "test", "vite.config.mts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -54,7 +54,11 @@ export const sanitizeChains = (chainNamespaces: SupportedChainNamespace[], chain
   const allowedChains = new Set(chainNamespaces.flatMap((namespace) => chainConfigs[namespace]));
   const filteredChains = (chains || []).filter((chainId) => allowedChains.has(chainId));
 
-  return filteredChains.length > 0 ? filteredChains : chainNamespaces.map((namespace) => chainConfigs[namespace][0]);
+  if (filteredChains.length > 0) return filteredChains;
+  return chainNamespaces.flatMap((namespace) => {
+    const chainId = chainConfigs[namespace]?.[0];
+    return chainId === undefined ? [] : [chainId];
+  });
 };
 
 export const clientIds: Record<WEB3AUTH_NETWORK_TYPE, string> = {

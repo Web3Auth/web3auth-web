@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: Harden check
-        run: npm run harden:check
+        run: npm exec --no -- harden check --package-manager npm
 
       - name: Build
         run: npm run build
@@ -62,9 +62,21 @@ jobs:
 
       - name: Test
         run: npm run test
+        env:
+          JWT_PRIVATE_KEY: ${{ secrets.JWT_PRIVATE_KEY }}
 
       - name: Pack dry run
         run: npm pack --workspaces --dry-run --json
+        
+      - name: Install vue demo
+        if: matrix.node == '26'
+        working-directory: demo/vue-app-new
+        run: npm ci
+
+      - name: Check vue demo
+        if: matrix.node == '26'
+        working-directory: demo/vue-app-new
+        run: npm run lint && npm run build
 
   # Untrusted job: it executes PR-supplied lockfile code (npm ci install
   # scripts, npm exec, node) with only a read token. It never sees the write
@@ -214,62 +226,15 @@ jobs:
   deploy:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-    steps:
-      - name: Wiz sensor
-        uses: Web3Auth/.github/.github/actions/wiz-sensor@545f7c255313f85d38a02dc36c4ad01387d03149 # v1.0.0
-        with:
-          enabled: ${{ vars.WIZ_SENSOR_ENABLED }}
-          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
-
-      - name: Check out Git repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24.22.0"
-          cache: "npm"
-
-      - name: Use npm 12
-        run: npm install --global npm@12.2.0
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ secrets.AWS_REGION_US }}
-
-      - name: Build new vue demo app
-        run: |
-          cd demo/vue-app-new
-          npm install
-          npm run build
-        env:
-          VITE_APP_SOLANA_MAINNET_RPC: ${{ secrets.SOLANA_MAINNET_RPC }}
-          VITE_APP_SOLANA_TESTNET_RPC: ${{ secrets.SOLANA_TESTNET_RPC }}
-          VITE_APP_SOLANA_DEVNET_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
-          VITE_APP_PIMLICO_API_KEY: ${{ secrets.PIMLICO_API_KEY }}
-
-      # Upload to S3. The sync action cannot use OIDC session credentials.
-      - name: Sync vue app new to S3
-        run: aws s3 sync ./demo/vue-app-new/dist s3://demo-sdk.web3auth.io --no-progress --region us-east-1
-
-      - name: Invalidate vue app new CloudFront
-        uses: chaitanyapotti/cloudfront-update-distribution@a124923d2895c64e694ed27927d6cb75e2b13820 # v6
-        with:
-          cloudfront-distribution-id: ${{ secrets.AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID }}
-          cloudfront-invalidation-path: "/*"
-          cloudfront-invalidation-required: true
-          cloudfront-wait-for-service-update: false
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      WIZ_SENSOR_TOKEN: ${{ secrets.WIZ_SENSOR_TOKEN }}
+      AWS_REGION_US: ${{ secrets.AWS_REGION_US }}
+      SOLANA_MAINNET_RPC: ${{ secrets.SOLANA_MAINNET_RPC }}
+      SOLANA_TESTNET_RPC: ${{ secrets.SOLANA_TESTNET_RPC }}
+      SOLANA_DEVNET_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
+      PIMLICO_API_KEY: ${{ secrets.PIMLICO_API_KEY }}
+      AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID }}

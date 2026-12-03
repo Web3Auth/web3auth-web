@@ -1,0 +1,79 @@
+{
+  "name": "@web3auth/node-sdk",
+  "version": "6.0.0",
+  "description": "Node SDK for Web3Auth",
+  "homepage": "https://github.com/Web3Auth/web3auth-web/tree/master/packages/node-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Web3Auth/web3auth-web/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Web3Auth/web3auth-web.git",
+    "directory": "packages/node-sdk"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "main": "./dist/lib.cjs/index.js",
+  "module": "./dist/lib.esm/index.js",
+  "types": "./dist/lib.cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/lib.esm/index.js",
+      "require": "./dist/lib.cjs/index.js",
+      "types": "./dist/lib.cjs/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "prepack": "npm run build",
+    "test": "NODE_ENV=test vp test run --config test/vitest.config.mts",
+    "pre-commit": "lint-staged --cwd .",
+    "lint": "vp lint --fix"
+  },
+  "dependencies": {
+    "@segment/analytics-node": "^3.1.0",
+    "@solana/keys": "^6.10.0",
+    "@solana/signers": "^6.10.0",
+    "@toruslabs/constants": "^17.0.0",
+    "@toruslabs/fetch-node-details": "^17.0.0",
+    "@toruslabs/metadata-helpers": "^9.0.0",
+    "@toruslabs/torus.js": "^19.0.0",
+    "@web3auth/auth": "^12.0.0",
+    "@web3auth/no-modal": "^11.4.3",
+    "viem": "^2.58.8"
+  },
+  "keywords": [
+    "web3auth",
+    "node",
+    "sdk",
+    "authentication",
+    "web3",
+    "blockchain",
+    "wallet",
+    "crypto"
+  ],
+  "author": "Web3Auth",
+  "license": "ISC",
+  "publishConfig": {
+    "access": "public"
+  },
+  "lint-staged": {
+    "*": "vp fmt",
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}": "vp lint --fix"
+  },
+  "engines": {
+    "node": ">=24.22.0",
+    "npm": ">=12"
+  },
+  "devDependencies": {
+    "@toruslabs/config": "^5.0.0",
+    "@toruslabs/oxlint-config-node": "^1.0.0",
+    "@toruslabs/torus-scripts": "^9.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "dotenv": "^17.4.2",
+    "jsonwebtoken": "^9.0.3",
+    "vite-plus": "1.8.0"
+  }
+}
