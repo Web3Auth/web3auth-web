@@ -26,7 +26,6 @@ export function getWeb3authConnector(config: Config) {
 }
 
 // Helper to create a Web3Auth connector to connect with wagmi
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function createWeb3AuthConnectorForWagmi(provider: any): CreateConnectorFn {
   const baseConnector = injected({
     target: {
@@ -56,7 +55,6 @@ export function createWeb3AuthConnectorForWagmi(provider: any): CreateConnectorF
 }
 
 // Helper to initialize connectors for the given wallets
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function setupConnector(provider: any, config: Config): Connector {
   let connector: Connector | CreateConnectorFn | undefined = getWeb3authConnector(config);
 

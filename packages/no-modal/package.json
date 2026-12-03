@@ -262,10 +262,8 @@
     }
   },
   "lint-staged": {
-    "*": [
-      "vp fmt",
-      "vp lint --fix"
-    ]
+    "*": "vp fmt",
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}": "vp lint --fix"
   },
   "engines": {
     "node": ">=24.22.0",

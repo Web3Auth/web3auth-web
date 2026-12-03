@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: Harden check
-        run: npm run harden:check
+        run: npm exec --no -- harden check --package-manager npm
 
       - name: Build
         run: npm run build
