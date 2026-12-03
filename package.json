@@ -14,6 +14,7 @@
     "@changesets/cli": "^3.1.0",
     "@lavamoat/harden": "^0.9.0",
     "@toruslabs/config": "^5.0.0",
+    "@toruslabs/oxlint-config-node": "^1.0.0",
     "@toruslabs/oxlint-config-react": "^1.0.0",
     "@toruslabs/oxlint-config-typescript": "^1.1.1",
     "@toruslabs/oxlint-config-vue": "^1.0.1",
@@ -80,12 +81,13 @@
     "prepare": "husky",
     "release-packages": "changeset publish",
     "test": "vp run -r --fail-if-no-match test",
-    "typecheck": "tsc -p packages/no-modal --noEmit && tsc -p packages/modal --noEmit",
+    "typecheck": "tsc -p packages/no-modal --noEmit && tsc -p packages/modal --noEmit && tsc -p packages/node-sdk --noEmit",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
   },
   "workspaces": [
     "packages/no-modal",
-    "packages/modal"
+    "packages/modal",
+    "packages/node-sdk"
   ],
   "overrides": {
     "@metamask/utils": {

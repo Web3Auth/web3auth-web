@@ -62,6 +62,8 @@ jobs:
 
       - name: Test
         run: npm run test
+        env:
+          JWT_PRIVATE_KEY: ${{ secrets.JWT_PRIVATE_KEY }}
 
       - name: Pack dry run
         run: npm pack --workspaces --dry-run --json
