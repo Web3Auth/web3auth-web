@@ -44,5 +44,11 @@
     "vite-plus": "1.8.0",
     "vite-tsconfig-paths": "^5.1.3",
     "webpack-bundle-analyzer": "^4.10.2"
+  },
+  "overrides": {
+    "webpack-bundle-analyzer": {
+      "ws": "^7.5.14"
+    },
+    "ws": "^8.23.0"
   }
 }

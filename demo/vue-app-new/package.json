@@ -40,7 +40,11 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "use-sync-external-store": "^1.4.0",
-    "vue": "^3.5.46"
+    "viem": {
+      "ws": "^8.23.0"
+    },
+    "vue": "^3.5.46",
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",

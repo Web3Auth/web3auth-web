@@ -38,5 +38,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "lint": "vp check"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
