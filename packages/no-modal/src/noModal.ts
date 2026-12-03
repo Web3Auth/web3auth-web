@@ -88,6 +88,7 @@ import {
   type Web3AuthNoModalEvents,
   withAbort,
 } from "./base";
+import { type ConnectionEventChainNamespace, recordConnectionEvent } from "./base/connectionEvents";
 import { deserialize } from "./base/deserialize";
 import {
   assertAuthConnector,
@@ -1183,6 +1184,7 @@ export class Web3AuthNoModal extends SafeEventEmitter<Web3AuthNoModalEvents> imp
         primaryConnectorName: data.connectorName as WALLET_CONNECTOR_TYPE,
       });
       this.cacheWallet(data.connectorName, data.connectorNamespace);
+      void this.trackConnectionEvent(data);
 
       const pendingUserConsent = this.consentRequired && !this.state.hasUserConsent;
       if (pendingUserConsent && !isConnectAndSign) {
@@ -1855,6 +1857,41 @@ export class Web3AuthNoModal extends SafeEventEmitter<Web3AuthNoModalEvents> imp
 
     const accounts = await connector.provider.request<never, string[]>({ method: "eth_accounts" });
     return accounts?.[0] ?? null;
+  }
+
+  private async trackConnectionEvent(data: CONNECTED_EVENT_DATA): Promise<void> {
+    if (
+      this.coreOptions.initialAuthenticationMode !== CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY ||
+      data.connectorName === WALLET_CONNECTORS.AUTH ||
+      data.reconnected
+    ) {
+      return;
+    }
+
+    try {
+      if (!this.currentChain) return;
+
+      let chainNamespace: ConnectionEventChainNamespace = "other";
+      if (this.currentChain.chainNamespace === CHAIN_NAMESPACES.EIP155) chainNamespace = "evm";
+      if (this.currentChain.chainNamespace === CHAIN_NAMESPACES.SOLANA) chainNamespace = "solana";
+
+      const publicAddress =
+        chainNamespace === "solana"
+          ? data.solanaWallet?.accounts?.[0]?.address
+          : (await data.ethereumProvider?.request<never, string[]>({ method: "eth_accounts" }))?.[0];
+      if (!publicAddress) return;
+
+      await recordConnectionEvent(this.coreOptions.authBuildEnv ?? BUILD_ENV.PRODUCTION, {
+        web3AuthClientId: this.coreOptions.clientId,
+        connector: data.connectorName,
+        connectionMode: "connect_only",
+        publicAddress,
+        web3AuthNetwork: this.coreOptions.web3AuthNetwork,
+        chainNamespace,
+      });
+    } catch (error) {
+      log.error("Failed to record connection event", error);
+    }
   }
 
   private async cacheConnectedLinkedWalletConnector(authConnector: AuthConnectorType, walletConnector: IConnector<unknown>): Promise<void> {
