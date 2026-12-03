@@ -40,7 +40,7 @@
     "@toruslabs/fetch-node-details": "^17.0.0",
     "@toruslabs/metadata-helpers": "^9.0.0",
     "@toruslabs/torus.js": "^19.0.0",
-    "@web3auth/auth": "^12.0.0",
+    "@web3auth/auth": "^12.1.0",
     "@web3auth/no-modal": "^11.4.3",
     "viem": "^2.58.8"
   },

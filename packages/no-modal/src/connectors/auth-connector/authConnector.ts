@@ -9,6 +9,7 @@ import {
   type AUTH_CONNECTION_TYPE,
   type Auth0ClientOptions,
   type Auth0UserInfo,
+  type ExtraLoginOptions,
   AuthConnectionConfigItem,
   BUILD_ENV,
   createHandler,
@@ -1173,21 +1174,25 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
 
     const loginParams: Partial<AuthLoginParams> & { chainId?: string } = cloneDeep(params);
 
+    const jwtParameters = { ...loginConfig?.jwtParameters };
+    delete jwtParameters.flow_type;
     const finalExtraLoginOptions = {
-      ...loginConfig?.jwtParameters,
+      ...jwtParameters,
       ...params.extraLoginOptions,
-    } as Auth0ClientOptions;
+    } as ExtraLoginOptions;
 
-    let finalUserId;
-    if (params.loginHint || params.extraLoginOptions?.login_hint) {
-      finalUserId = params.loginHint || params.extraLoginOptions?.login_hint;
-    } else if (params.extraLoginOptions?.id_token) {
+    let finalUserId: string;
+    const loginHint = params.loginHint || params.extraLoginOptions?.login_hint;
+    if (typeof loginHint === "string" && loginHint) {
+      finalUserId = loginHint;
+    } else if (typeof params.extraLoginOptions?.id_token === "string") {
       const { payload } = parseToken<Auth0UserInfo>(params.extraLoginOptions.id_token);
+      const { userIdField, isUserIdCaseSensitive } = finalExtraLoginOptions;
       finalUserId = getUserId(
         payload,
         loginParams.authConnection as AUTH_CONNECTION_TYPE,
-        finalExtraLoginOptions.userIdField,
-        finalExtraLoginOptions.isUserIdCaseSensitive
+        typeof userIdField === "string" ? userIdField : undefined,
+        typeof isUserIdCaseSensitive === "boolean" ? isUserIdCaseSensitive : undefined
       );
     } else {
       throw WalletLoginError.connectionError("Invalid login hint or id_token");
