@@ -1869,15 +1869,19 @@ export class Web3AuthNoModal extends SafeEventEmitter<Web3AuthNoModalEvents> imp
     }
 
     try {
-      const publicAddress =
-        data.solanaWallet?.accounts?.[0]?.address ?? (await data.ethereumProvider?.request<never, string[]>({ method: "eth_accounts" }))?.[0];
-      if (!publicAddress || !this.currentChain) return;
+      if (!this.currentChain) return;
 
       let chainNamespace: ConnectionEventChainNamespace = "other";
       if (this.currentChain.chainNamespace === CHAIN_NAMESPACES.EIP155) chainNamespace = "evm";
       if (this.currentChain.chainNamespace === CHAIN_NAMESPACES.SOLANA) chainNamespace = "solana";
 
-      await recordConnectionEvent(this.coreOptions.authBuildEnv, {
+      const publicAddress =
+        chainNamespace === "solana"
+          ? data.solanaWallet?.accounts?.[0]?.address
+          : (await data.ethereumProvider?.request<never, string[]>({ method: "eth_accounts" }))?.[0];
+      if (!publicAddress) return;
+
+      await recordConnectionEvent(this.coreOptions.authBuildEnv ?? BUILD_ENV.PRODUCTION, {
         web3AuthClientId: this.coreOptions.clientId,
         connector: data.connectorName,
         connectionMode: "connect_only",

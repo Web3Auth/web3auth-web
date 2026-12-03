@@ -950,6 +950,42 @@ describe("Web3AuthNoModal", () => {
     });
   });
 
+  it("tracks the address for the active chain when both providers are connected", async () => {
+    mockRecordConnectionEvent.mockResolvedValueOnce();
+    const sdk = createSdk({
+      initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
+    });
+    const connector = new MockConnector({
+      name: WALLET_CONNECTORS.METAMASK,
+    } as never);
+    (sdk as unknown as { connectors: MockConnector[] }).connectors = [connector];
+    sdk.exposeSubscribeToConnectorEvents(connector);
+    (sdk as unknown as { commonJRPCProvider: Record<string, unknown> }).commonJRPCProvider = {
+      updateProviderEngineProxy: vi.fn(),
+    };
+
+    connector.emit(CONNECTOR_EVENTS.CONNECTED, {
+      connectorName: WALLET_CONNECTORS.METAMASK,
+      ethereumProvider: {
+        request: vi.fn().mockResolvedValue(["0x1234567890abcdef1234567890abcdef12345678"]),
+      },
+      solanaWallet: {
+        accounts: [{ address: "solana-address" }],
+      },
+      reconnected: false,
+    });
+
+    await vi.waitFor(() => {
+      expect(mockRecordConnectionEvent).toHaveBeenCalledWith(
+        "production",
+        expect.objectContaining({
+          publicAddress: "0x1234567890abcdef1234567890abcdef12345678",
+          chainNamespace: "evm",
+        })
+      );
+    });
+  });
+
   it("does not track connect-and-sign connections", async () => {
     const sdk = createSdk({
       initialAuthenticationMode: CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_AND_SIGN,
