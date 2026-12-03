@@ -179,7 +179,6 @@ export abstract class BaseProvider<C extends BaseProviderConfig, S extends BaseP
           this.update({ chainId } as Partial<S>);
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         this.emit(event as keyof BaseProviderEvents<S>, ...(args as any));
       },
     };

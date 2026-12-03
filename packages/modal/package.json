@@ -77,8 +77,6 @@
       ]
     }
   },
-  "unpkg": "./dist/lib.esm/index.js",
-  "jsdelivr": "./dist/lib.esm/index.js",
   "exports": {
     ".": {
       "import": "./dist/lib.esm/index.js",
@@ -248,10 +246,8 @@
     }
   },
   "lint-staged": {
-    "*": [
-      "vp fmt",
-      "vp lint --fix"
-    ]
+    "*": "vp fmt",
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}": "vp lint --fix"
   },
   "engines": {
     "node": ">=22",

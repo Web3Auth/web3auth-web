@@ -14,6 +14,12 @@ function createClients(provider: IProvider) {
   };
 }
 
+function requireAccount(addresses: readonly `0x${string}`[]): `0x${string}` {
+  const account = addresses[0];
+  if (account === undefined) throw new Error("No account");
+  return account;
+}
+
 function serializeParsedTxForLog(tx: ReturnType<typeof parseTransaction>) {
   return JSON.parse(JSON.stringify(tx, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
 }
@@ -21,7 +27,7 @@ function serializeParsedTxForLog(tx: ReturnType<typeof parseTransaction>) {
 export const sendEth = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     const txHash = await walletClient.sendTransaction({
       chain: null,
       account,
@@ -63,7 +69,7 @@ export const sendEthWithSmartAccount = async (web3Auth: Web3Auth | null, uiConso
 export const signEthMessage = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient } = createClients(provider);
-    const [fromAddress] = await walletClient.getAddresses();
+    const fromAddress = requireAccount(await walletClient.getAddresses());
     log.info("fromAddress", fromAddress);
 
     const message = "Some string";
@@ -81,7 +87,7 @@ export const signEthMessage = async (provider: IProvider, uiConsole: (name: stri
 export const getAccounts = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void): Promise<string[] | undefined> => {
   try {
     const { walletClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     uiConsole("accounts", account);
     return [account];
   } catch (error) {
@@ -121,7 +127,7 @@ export const getChainId = async (provider: IProvider, uiConsole: (name: string, 
 export const getBalance = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient, publicClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     const balance = await publicClient.getBalance({ address: account });
     uiConsole("balance", balance.toString());
   } catch (error) {
@@ -133,7 +139,7 @@ export const getBalance = async (provider: IProvider, uiConsole: (name: string, 
 export const signTransaction = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     // only supported with social logins (openlogin adapter)
     const serializedTx = await walletClient.signTransaction({
       chain: null,
@@ -157,7 +163,7 @@ export const signTransaction = async (provider: IProvider, uiConsole: (name: str
 export const signPersonalMessage = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     const from = account;
     const rpcUrl = (provider as unknown as { currentChain: { rpcTarget: string } }).currentChain.rpcTarget;
 
@@ -185,7 +191,7 @@ export const signPersonalMessage = async (provider: IProvider, uiConsole: (name:
 export const signTypedMessage = async (provider: IProvider, uiConsole: (name: string, value: unknown) => void) => {
   try {
     const { walletClient } = createClients(provider);
-    const [account] = await walletClient.getAddresses();
+    const account = requireAccount(await walletClient.getAddresses());
     const from = account;
     const typedData = getV4TypedData(provider.chainId);
 

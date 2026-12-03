@@ -189,8 +189,8 @@ These are not considered leftover dedupe debt.
 
 The recurring checks for each slice were:
 
-- `./node_modules/.bin/tsc -p packages/modal/tsconfig.build.json --noEmit`
-- `./node_modules/.bin/tsc -p packages/no-modal/tsconfig.build.json --noEmit`
+- `./node_modules/.bin/tsc -p packages/modal --noEmit`
+- `./node_modules/.bin/tsc -p packages/no-modal --noEmit`
 - targeted lint checks on edited files
 
 ## Remaining Follow-up

@@ -78,4 +78,11 @@ export interface Web3AuthOptions {
    * @defaultValue true
    */
   checkCommitment?: boolean;
+
+  /**
+   * setting this to true will turn off all analytics
+   *
+   * @defaultValue false
+   */
+  disableAnalytics?: boolean;
 }

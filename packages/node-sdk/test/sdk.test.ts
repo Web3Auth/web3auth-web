@@ -235,6 +235,19 @@ describe("web3auth backend - regression cases", function () {
       process.env.NODE_ENV = previousNodeEnv;
     }
   });
+
+  it("should not start analytics when disableAnalytics is set", () => {
+    const analytics = new SegmentAnalytics(true);
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+
+    try {
+      analytics.init();
+      expect(analytics["segment"]).toBeUndefined();
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  });
 });
 
 describeWithJwt("web3auth backend - usePnPKey with URL-safe clientId", function () {

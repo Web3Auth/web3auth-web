@@ -131,6 +131,14 @@ const onDefaultChainChange = (chainId?: string) => {
   formData.chains = [...formData.chains.filter((configuredChainId) => configuredChainId !== chainId), chainId];
 };
 
+const smartAccountChainRows = computed(() =>
+  formData.smartAccountChains.flatMap((chainId) => {
+    const config = formData.smartAccountChainsConfig[chainId];
+    if (config === undefined) return [];
+    return [{ chainId, config }];
+  })
+);
+
 const onSmartAccountChainChange = (chainIds: string[]) => {
   log.info("onSmartAccountChainChange", chainIds);
   formData.smartAccountChainsConfig = {};
@@ -553,11 +561,11 @@ const onSmartAccountChainChange = (chainIds: string[]) => {
             :disabled="isDisabled('smartAccountChains')"
             @update:model-value="onSmartAccountChainChange"
           />
-          <Card v-for="c in formData.smartAccountChains" :key="c" :shadow="false" class="gap-2 px-4 py-4">
-            <div class="font-bold leading-tight text-left sm:col-span-2">{{ c }}</div>
+          <Card v-for="row in smartAccountChainRows" :key="row.chainId" :shadow="false" class="gap-2 px-4 py-4">
+            <div class="font-bold leading-tight text-left sm:col-span-2">{{ row.chainId }}</div>
             <TextField
               class="mt-3"
-              v-model="formData.smartAccountChainsConfig[c].bundlerUrl"
+              v-model="row.config.bundlerUrl"
               :label="$t('app.accountAbstractionProvider.bundlerUrl')"
               :aria-label="$t('app.accountAbstractionProvider.bundlerUrl')"
               :placeholder="$t('app.accountAbstractionProvider.bundlerUrl')"
@@ -565,7 +573,7 @@ const onSmartAccountChainChange = (chainIds: string[]) => {
             />
             <TextField
               class="mt-3"
-              v-model="formData.smartAccountChainsConfig[c].paymasterUrl"
+              v-model="row.config.paymasterUrl"
               :label="$t('app.accountAbstractionProvider.paymasterUrl')"
               :aria-label="$t('app.accountAbstractionProvider.paymasterUrl')"
               :placeholder="$t('app.accountAbstractionProvider.paymasterUrl')"
