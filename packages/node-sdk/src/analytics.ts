@@ -15,8 +15,6 @@ export class SegmentAnalytics {
 
   private globalProperties: Record<string, unknown> = {};
 
-  private enabled: boolean = true;
-
   private userId?: string;
 
   public init(): void {
@@ -30,20 +28,11 @@ export class SegmentAnalytics {
     this.segment = new AnalyticsNode({ writeKey: SEGMENT_WRITE_KEY });
   }
 
-  public enable(): void {
-    this.enabled = true;
-  }
-
-  public disable(): void {
-    this.enabled = false;
-  }
-
   public setGlobalProperties(properties: Record<string, unknown>) {
     this.globalProperties = { ...this.globalProperties, ...properties };
   }
 
   public async identify(userId: string, traits?: UserTraits) {
-    if (!this.enabled) return;
     if (this.isSkipped()) return;
     try {
       this.userId = userId;
@@ -54,7 +43,6 @@ export class SegmentAnalytics {
   }
 
   public async track(event: string, properties?: Record<string, unknown>) {
-    if (!this.enabled) return;
     if (this.isSkipped()) return;
     try {
       return this.getSegment().track({ userId: this.userId!, event, properties: { ...properties, ...this.globalProperties } });
@@ -80,11 +68,3 @@ export class SegmentAnalytics {
     return false;
   }
 }
-
-export const ANALYTICS_EVENTS = {
-  SDK_INITIALIZATION_COMPLETED: "SDK Initialization Completed",
-  SDK_INITIALIZATION_FAILED: "SDK Initialization Failed",
-  CONNECTION_STARTED: "Connection Started",
-  CONNECTION_COMPLETED: "Connection Completed",
-  CONNECTION_FAILED: "Connection Failed",
-};

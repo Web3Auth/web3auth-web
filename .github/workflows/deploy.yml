@@ -2,6 +2,21 @@ name: Deploy
 
 on:
   workflow_call:
+    secrets:
+      WIZ_SENSOR_TOKEN:
+        required: false
+      AWS_REGION_US:
+        required: true
+      SOLANA_MAINNET_RPC:
+        required: true
+      SOLANA_TESTNET_RPC:
+        required: true
+      SOLANA_DEVNET_RPC:
+        required: true
+      PIMLICO_API_KEY:
+        required: true
+      AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID:
+        required: true
 
 jobs:
   deploy:

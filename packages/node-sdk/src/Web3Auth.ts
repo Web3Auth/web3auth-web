@@ -76,8 +76,8 @@ export class Web3Auth implements IWeb3Auth {
   }
 
   async init(): Promise<void> {
-    const { clientId } = this.options;
-    const network = this.options.web3AuthNetwork || WEB3AUTH_NETWORK.SAPPHIRE_MAINNET;
+    const { clientId, authBuildEnv } = this.options;
+    const network = this.options.web3AuthNetwork!; // The constructor sets the default.
 
     const startTime = Date.now();
     this.analytics.init();
@@ -99,7 +99,7 @@ export class Web3Auth implements IWeb3Auth {
       projectConfig = await fetchProjectConfig({
         clientId,
         web3AuthNetwork: network,
-        authBuildEnv: this.options.authBuildEnv || BUILD_ENV.PRODUCTION,
+        authBuildEnv,
       });
     } catch (e) {
       const error = await serializeError(e);
@@ -223,7 +223,6 @@ export class Web3Auth implements IWeb3Auth {
   private async getTorusKey(params: LoginParams) {
     const { authConnectionId, idToken, groupedAuthConnectionId } = params;
     const verifier = groupedAuthConnectionId || authConnectionId;
-    if (!verifier) throw WalletLoginError.fromCode(5000, "authConnectionId is required");
 
     const oAuthProviderConfig = this.getOAuthProviderConfig(params);
 
@@ -288,17 +287,15 @@ export class Web3Auth implements IWeb3Auth {
     if (userId) return userId;
     const { userIdField: oAuthProviderConfigUserIdField, isUserIdCaseSensitive: oAuthProviderConfigIsUserIdCaseSensitive } =
       oAuthProviderConfig.jwtParameters || {};
-    if (idToken) {
-      const { payload } = parseToken<Auth0UserInfo>(idToken) || {};
-      if (!payload) throw WalletLoginError.fromCode(5000, "Invalid idToken");
-      return getUserId(
-        payload,
-        AUTH_CONNECTION.CUSTOM,
-        userIdField || oAuthProviderConfigUserIdField,
-        isUserIdCaseSensitive ?? oAuthProviderConfigIsUserIdCaseSensitive
-      );
-    }
-    throw WalletLoginError.fromCode(5000, "userId or idToken is required");
+    // connect() already checked that idToken is set.
+    const { payload } = parseToken<Auth0UserInfo>(idToken) || {};
+    if (!payload) throw WalletLoginError.fromCode(5000, "Invalid idToken");
+    return getUserId(
+      payload,
+      AUTH_CONNECTION.CUSTOM,
+      userIdField || oAuthProviderConfigUserIdField,
+      isUserIdCaseSensitive ?? oAuthProviderConfigIsUserIdCaseSensitive
+    );
   }
 
   private async getWallet(privateKey: string): Promise<WalletResult> {

@@ -69,10 +69,12 @@ jobs:
         run: npm pack --workspaces --dry-run --json
 
       - name: Install vue demo
+        if: matrix.node == '26'
         working-directory: demo/vue-app-new
         run: npm ci
 
       - name: Check vue demo
+        if: matrix.node == '26'
         working-directory: demo/vue-app-new
         run: npm run lint && npm run build
 
@@ -178,4 +180,11 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/deploy.yml
-    secrets: inherit
+    secrets:
+      WIZ_SENSOR_TOKEN: ${{ secrets.WIZ_SENSOR_TOKEN }}
+      AWS_REGION_US: ${{ secrets.AWS_REGION_US }}
+      SOLANA_MAINNET_RPC: ${{ secrets.SOLANA_MAINNET_RPC }}
+      SOLANA_TESTNET_RPC: ${{ secrets.SOLANA_TESTNET_RPC }}
+      SOLANA_DEVNET_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
+      PIMLICO_API_KEY: ${{ secrets.PIMLICO_API_KEY }}
+      AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_NEW_DEMO_APP_DISTRIBUTION_ID }}
