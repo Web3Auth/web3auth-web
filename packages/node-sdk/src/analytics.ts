@@ -17,6 +17,8 @@ export class SegmentAnalytics {
 
   private userId?: string;
 
+  constructor(private readonly disabled = false) {}
+
   public init(): void {
     if (this.isSkipped()) {
       return;
@@ -60,11 +62,7 @@ export class SegmentAnalytics {
   }
 
   private isSkipped() {
-    // Skip analytics outside production environments.
-    if (process.env.NODE_ENV !== "production") {
-      return true;
-    }
-
-    return false;
+    // Skip analytics when the user turns them off or outside production environments.
+    return this.disabled || process.env.NODE_ENV !== "production";
   }
 }

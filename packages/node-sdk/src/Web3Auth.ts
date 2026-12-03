@@ -56,7 +56,7 @@ export class Web3Auth implements IWeb3Auth {
       authBuildEnv: options.authBuildEnv || BUILD_ENV.PRODUCTION,
       checkCommitment: typeof options.checkCommitment === "boolean" ? options.checkCommitment : true,
     };
-    this.analytics = new SegmentAnalytics();
+    this.analytics = new SegmentAnalytics(options.disableAnalytics);
   }
 
   get options(): Readonly<Web3AuthOptions> {
