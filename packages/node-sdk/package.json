@@ -1,6 +1,6 @@
 {
   "name": "@web3auth/node-sdk",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Node SDK for Web3Auth",
   "homepage": "https://github.com/Web3Auth/web3auth-web/tree/master/packages/node-sdk#readme",
   "bugs": {
@@ -41,7 +41,7 @@
     "@toruslabs/metadata-helpers": "^9.0.0",
     "@toruslabs/torus.js": "^19.0.0",
     "@web3auth/auth": "^12.1.0",
-    "@web3auth/no-modal": "^11.4.3",
+    "@web3auth/no-modal": "^11.5.0",
     "viem": "^2.58.8"
   },
   "keywords": [
