@@ -190,7 +190,7 @@
     "i18next": "^27.2.10",
     "react-i18next": "^18.0.3",
     "react-qrcode-logo": "^4.1.0",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.2"
   },
   "devDependencies": {
     "@coinbase/wallet-sdk": "^4.4.0",
