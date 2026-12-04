@@ -29,6 +29,10 @@
   },
   "overrides": {
     "@types/react": "19.2.9",
-    "@types/react-dom": "19.2.3"
+    "@types/react-dom": "19.2.3",
+    "eslint-plugin-tsdoc": {
+      "minimatch": "^11.0.8"
+    },
+    "ws": "^8.23.0"
   }
 }
