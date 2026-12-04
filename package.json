@@ -24,7 +24,7 @@
     "@vitest/coverage-istanbul": "5.1.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
-    "oxlint-plugin-vize": "^0.812.0",
+    "oxlint-plugin-vize": "^0.821.0",
     "oxlint-tailwindcss": "^1.17.2",
     "playwright": "^1.65.1",
     "rimraf": "^6.1.4",
