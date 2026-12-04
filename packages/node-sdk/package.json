@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@segment/analytics-node": "^3.1.0",
-    "@solana/keys": "^6.10.0",
+    "@solana/keys": "^8.6.0",
     "@solana/signers": "^6.10.0",
     "@toruslabs/constants": "^17.0.0",
     "@toruslabs/fetch-node-details": "^17.0.0",
