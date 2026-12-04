@@ -72,7 +72,7 @@
     "@toruslabs/oxlint-config-node": "^1.0.0",
     "@toruslabs/torus-scripts": "^9.0.3",
     "@types/jsonwebtoken": "^9.0.10",
-    "dotenv": "^17.4.2",
+    "dotenv": "^18.0.10",
     "jsonwebtoken": "^9.0.3",
     "vite-plus": "1.8.0"
   }
