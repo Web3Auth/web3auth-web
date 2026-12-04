@@ -208,7 +208,7 @@
     "@types/react": "^19.3.3",
     "@vitest/browser-playwright": "5.1.1",
     "@wagmi/core": "^3.6.9",
-    "@wagmi/vue": "^0.5.34",
+    "@wagmi/vue": "^0.5.35",
     "@x402/evm": "^2.32.0",
     "@x402/fetch": "^2.32.0",
     "@x402/svm": "^2.32.0",
