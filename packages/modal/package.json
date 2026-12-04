@@ -202,7 +202,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "5.1.1",
-    "@wagmi/core": "^3.6.9",
+    "@wagmi/core": "^3.6.10",
     "@wagmi/vue": "^0.5.34",
     "playwright": "^1.65.1",
     "postcss": "^8.5.34",
