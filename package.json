@@ -26,7 +26,7 @@
     "lint-staged": "^17.6.3",
     "oxlint-plugin-vize": "^0.812.0",
     "oxlint-tailwindcss": "^1.17.2",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2",
     "vite-plus": "1.8.0"
