@@ -1052,8 +1052,11 @@ class AuthConnector extends BaseConnector<AuthLoginParams> implements IAuthConne
     };
 
     const loginHandler = createHandler(popupParams);
+    // In popup mode, the auth service page gets the login key from the auth iframe and then opens the provider.
+    const popupWindowUrl = new URL(`${this.authInstance!.baseUrl}/popup-window`);
+    popupWindowUrl.hash = new URLSearchParams({ nonce, url: loginHandler.finalURL.href }).toString();
     const verifierWindow = new PopupHandler({
-      url: loginHandler.finalURL,
+      url: this.authOptions!.uxMode === UX_MODE.REDIRECT ? loginHandler.finalURL : popupWindowUrl,
       timeout: 0,
     });
 
