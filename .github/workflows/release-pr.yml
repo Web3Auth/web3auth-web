@@ -35,7 +35,7 @@ jobs:
         run: npm ci
       # The GitHub API commit mode signs the release commit, which master requires.
       - name: Create or update the release pull request
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           version-script: npm run version-packages
           commit-message: "chore: release packages"
